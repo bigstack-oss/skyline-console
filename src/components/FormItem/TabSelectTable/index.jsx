@@ -39,7 +39,12 @@ export default class TabSelectTable extends Component {
     // so compare tab keys only, not the whole tab objects.
     const tabKeys = tabs.map((it) => it.key);
     const prevTabKeys = (prevProps.tabs || []).map((it) => it.key);
-    if (isEqual(prevProps.value, value) && isEqual(prevTabKeys, tabKeys)) {
+    // Default prevProps.value too: an unset field is `undefined` on both sides,
+    // and isEqual(undefined, {}) would treat our own setState as a value change.
+    if (
+      isEqual(prevProps.value || {}, value) &&
+      isEqual(prevTabKeys, tabKeys)
+    ) {
       return;
     }
     const currentTab = tabKeys.includes(tabKey) ? tabKey : undefined;

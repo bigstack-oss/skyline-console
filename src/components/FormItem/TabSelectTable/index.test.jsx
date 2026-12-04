@@ -3,8 +3,14 @@ import { mount } from 'enzyme';
 import { act } from 'react-dom/test-utils';
 import TabSelectTable from './index';
 
+// Keys handed down to SelectTable on each render, oldest first.
+const mockSelectTableKeys = [];
+
 jest.mock('components/FormItem/SelectTable', () => {
-  const SelectTable = () => null;
+  const SelectTable = ({ initValue }) => {
+    mockSelectTableKeys.push(initValue.selectedRowKeys);
+    return null;
+  };
   return {
     __esModule: true,
     default: SelectTable,
@@ -112,6 +118,20 @@ describe('TabSelectTable', () => {
 
     expect(table().state.tabKey).toBe('external');
     expect(table().state.selectedRowKeys).toEqual(['p-1']);
+  });
+
+  // The real SelectTable copies these keys into its state and emits onChange when they change,
+  // so a flip back to [] makes the selection bounce and re-fire the form's onChange mid-commit.
+  it('does not clear a ticked row while the form value is still unset', () => {
+    const onChange = jest.fn();
+    const { table, run } = setup({ onChange });
+    mockSelectTableKeys.length = 0;
+
+    run(tick);
+
+    expect(mockSelectTableKeys).not.toContainEqual([]);
+    expect(table().state.selectedRowKeys).toEqual([row.id]);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('falls back to the first tab when the current tab disappears', () => {
