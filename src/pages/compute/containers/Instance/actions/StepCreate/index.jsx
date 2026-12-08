@@ -352,12 +352,15 @@ export class StepCreate extends StepAction {
       totalNewSize += size * count;
     }
     if (this.isIsoInstall(data) && systemDisk.type) {
-      const isoSize = this.getIsoSize(data);
+      const isos = [data.image.selectedRows[0], this.getExtraIso(data)];
       const { label } = systemDisk.typeOption || {};
-      newCountMap[label] = (newCountMap[label] || 0) + count;
-      newSizeMap[label] = (newSizeMap[label] || 0) + isoSize * count;
-      totalNewCount += count;
-      totalNewSize += isoSize * count;
+      isos.filter(Boolean).forEach((iso) => {
+        const isoSize = this.getImageSize(iso);
+        newCountMap[label] = (newCountMap[label] || 0) + count;
+        newSizeMap[label] = (newSizeMap[label] || 0) + isoSize * count;
+        totalNewCount += count;
+        totalNewSize += isoSize * count;
+      });
     }
     if (
       dataDisk ||
@@ -611,9 +614,17 @@ export class StepCreate extends StepAction {
     return this.isIsoInstall(values) && values.firmware === 'uefi';
   }
 
-  getIsoSize(values) {
-    const { min_disk = 0, size = 0 } = values.image.selectedRows[0];
+  getImageSize(image) {
+    const { min_disk = 0, size = 0 } = image;
     return Math.max(min_disk, Math.ceil(size / 1024 / 1024 / 1024), 1);
+  }
+
+  getIsoSize(values) {
+    return this.getImageSize(values.image.selectedRows[0]);
+  }
+
+  getExtraIso(values) {
+    return values.extraIso?.selectedRows?.[0];
   }
 
   // The instance boots from a blank install disk and falls back to the ISO,
@@ -623,6 +634,20 @@ export class StepCreate extends StepAction {
   getIsoInstallVolumes(values) {
     const { image, systemDisk } = values;
     const { deleteType, type, size } = systemDisk || {};
+    const extraIso = this.getExtraIso(values);
+    const extraCdrom = extraIso
+      ? [
+          {
+            uuid: extraIso.id,
+            source_type: 'image',
+            volume_size: this.getImageSize(extraIso),
+            destination_type: 'volume',
+            volume_type: type,
+            device_type: 'cdrom',
+            delete_on_termination: true,
+          },
+        ]
+      : [];
     return [
       {
         boot_index: 0,
@@ -643,6 +668,7 @@ export class StepCreate extends StepAction {
         device_type: 'cdrom',
         delete_on_termination: true,
       },
+      ...extraCdrom,
     ];
   }
 

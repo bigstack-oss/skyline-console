@@ -25,6 +25,7 @@ import globalAvailabilityZoneStore from 'stores/nova/zone';
 import { VolumeStore } from 'stores/cinder/volume';
 import {
   canImageCreateInstance,
+  canMountIso,
   getImageSystemTabs,
   getImageOS,
   getImageColumns,
@@ -107,6 +108,9 @@ export class BaseStep extends Base {
       : this.imageStore.list.data || [];
     const images = data.filter((it) => {
       if (!canImageCreateInstance(it)) {
+        return false;
+      }
+      if (it.disk_format === 'iso' && !canMountIso(it)) {
         return false;
       }
       if (imageTab) {
@@ -346,6 +350,17 @@ export class BaseStep extends Base {
   get isoSelected() {
     return this.sourceTypeIsImage && this.state.image?.disk_format === 'iso';
   }
+
+  get extraIsos() {
+    const { id } = this.state.image || {};
+    return (this.imageStore.list.data || [])
+      .filter((it) => canMountIso(it) && it.id !== id)
+      .map((it) => ({ ...it, key: it.id }));
+  }
+
+  onExtraIsoChange = (value) => {
+    this.updateContext({ extraIso: value });
+  };
 
   // The quota preview reads the image from the context: an ISO adds its
   // CD-ROM volume. An ISO install always boots from a new volume, the blank
@@ -889,6 +904,35 @@ export class BaseStep extends Base {
         tip: t(
           'Choose UEFI if the operating system on the ISO only boots with UEFI. An instance with UEFI firmware is created one at a time.'
         ),
+      },
+      {
+        name: 'extraIso',
+        label: t('Second ISO'),
+        type: 'select-table',
+        hidden: !this.isoSelected,
+        data: this.extraIsos,
+        isMulti: false,
+        extra: t(
+          'Mounted as a second read-only CD/DVD drive, for example the virtio-win drivers for a Windows install.'
+        ),
+        filterParams: [
+          {
+            label: t('Name'),
+            name: 'name',
+          },
+        ],
+        columns: [
+          {
+            title: t('Name'),
+            dataIndex: 'name',
+          },
+          {
+            title: t('Size'),
+            dataIndex: 'size',
+            valueRender: 'formatSize',
+          },
+        ],
+        onChange: this.onExtraIsoChange,
       },
       {
         name: 'deleteVolumeInstance',
