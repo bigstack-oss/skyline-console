@@ -82,6 +82,7 @@ export class BaseStep extends Base {
       source,
       project: this.currentProjectName,
       dataDisk: [],
+      firmware: 'bios',
     };
     if (source.value === 'image') {
       values.bootFromVolume = true;
@@ -307,6 +308,11 @@ export class BaseStep extends Base {
   getSystemDiskMinSize() {
     const flavorSize = this.state.flavor?.disk || 0;
 
+    // The ISO goes on its own CD-ROM volume; this disk starts blank.
+    if (this.isoSelected) {
+      return Math.max(flavorSize, 1);
+    }
+
     if (this.sourceTypeIsImage) {
       const { min_disk = 0, size = 0 } = this.state.image || {};
       const sizeGiB = Math.ceil(size / 1024 / 1024 / 1024);
@@ -336,6 +342,25 @@ export class BaseStep extends Base {
     const { source } = this.state;
     return source === this.volumeSourceType.value;
   }
+
+  get isoSelected() {
+    return this.sourceTypeIsImage && this.state.image?.disk_format === 'iso';
+  }
+
+  // The quota preview reads the image from the context: an ISO adds its
+  // CD-ROM volume. An ISO install always boots from a new volume, the blank
+  // install disk. One updateContext call: each call merges into the context
+  // as it was before the event, so a second call would drop the image.
+  onImageChange = (value) => {
+    const { disk_format } = value?.selectedRows?.[0] || {};
+    if (disk_format !== 'iso') {
+      this.updateContext({ image: value });
+      return;
+    }
+    this.updateFormValue('bootFromVolume', true);
+    this.updateContext({ image: value, bootFromVolume: true });
+    this.setState({ bootFromVolume: true });
+  };
 
   getImageExtraWords() {
     const { flavor: { category } = {} } = this.state;
@@ -617,6 +642,9 @@ export class BaseStep extends Base {
     if (!this.enableCinder) {
       return false;
     }
+    if (this.isoSelected) {
+      return false;
+    }
     if (this.sourceTypeIsImage) {
       return true;
     }
@@ -649,7 +677,7 @@ export class BaseStep extends Base {
     if (!this.showSystemDisk) {
       return false;
     }
-    if (!this.supportNoBootFromVolume) {
+    if (!this.supportNoBootFromVolume || this.isoSelected) {
       return true;
     }
     // support non-bfv and bootFromVolume = true
@@ -670,7 +698,7 @@ export class BaseStep extends Base {
     if (!this.supportNoBootFromVolume) {
       return false;
     }
-    if (this.sourceTypeIsVolume) {
+    if (this.sourceTypeIsVolume || this.isoSelected) {
       return false;
     }
     const { bootFromVolume = true } = this.state;
@@ -772,6 +800,7 @@ export class BaseStep extends Base {
           this.locationParams.os_distro || this.systemTabs[0].value,
         selectedLabel: t('Image'),
         onTabChange: this.onImageTabChange,
+        onChange: this.onImageChange,
       },
       {
         name: 'instanceSnapshot',
@@ -831,7 +860,7 @@ export class BaseStep extends Base {
       },
       {
         name: 'systemDisk',
-        label: t('System Disk'),
+        label: this.isoSelected ? t('Install Disk') : t('System Disk'),
         type: 'instance-volume',
         options: this.volumeTypes,
         defaultOptionValue: this.state.preferredVolumeTypeId,
@@ -839,10 +868,27 @@ export class BaseStep extends Base {
         hidden: !this.showSystemDiskByBootFromVolume,
         validator: this.checkSystemDisk,
         minSize: this.getSystemDiskMinSize(),
-        extra: this.getSystemDiskMinSizeText(),
+        extra: this.isoSelected
+          ? t(
+              'A blank disk to install the operating system on. The instance boots from the ISO, mounted as a read-only CD/DVD drive, until an operating system is installed on this disk. To eject the ISO, shut the instance off first.'
+            )
+          : this.getSystemDiskMinSizeText(),
         onChange: this.onSystemDiskChange,
         dependencies: ['flavor', 'image', 'instanceSnapshot', 'bootFromVolume'],
         value: this.getSystemDiskMinSize(),
+      },
+      {
+        name: 'firmware',
+        label: t('Firmware'),
+        type: 'radio',
+        hidden: !this.isoSelected,
+        options: [
+          { value: 'bios', label: t('BIOS') },
+          { value: 'uefi', label: t('UEFI') },
+        ],
+        tip: t(
+          'Choose UEFI if the operating system on the ISO only boots with UEFI. An instance with UEFI firmware is created one at a time.'
+        ),
       },
       {
         name: 'deleteVolumeInstance',
