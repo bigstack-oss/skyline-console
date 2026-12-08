@@ -32,6 +32,7 @@ import SuspendAction from './Suspend';
 import ResumeAction from './Resume';
 import AttachVolume from './AttachVolume';
 import DetachVolume from './DetachVolume';
+import EjectIso from './EjectIso';
 import LiveResize from './LiveResize';
 import MigrateAction from './Migrate';
 import Console from './Console';
@@ -72,6 +73,7 @@ const resourceActions = [
   DetachInterface,
   AttachVolume,
   DetachVolume,
+  EjectIso,
   AssociateFip,
   DisassociateFip,
   ManageSecurityGroup,

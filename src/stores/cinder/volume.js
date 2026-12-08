@@ -175,6 +175,23 @@ export class VolumeStore extends Base {
     return this.operation(id, data, 'os-set_bootable');
   }
 
+  // Polls until the volume reaches the status; rejects on error or timeout.
+  async waitForStatus(id, status, tries = 60, interval = 2000) {
+    for (let i = 0; i < tries; i++) {
+      // eslint-disable-next-line no-await-in-loop
+      const volume = await this.pureFetchDetail({ id });
+      if (volume.status === status) {
+        return volume;
+      }
+      if (volume.status.startsWith('error')) {
+        break;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, interval));
+    }
+    throw new Error(t('Volume {id} did not become {status}.', { id, status }));
+  }
+
   @action
   update(id, data) {
     const body = { [this.responseKey]: data };
