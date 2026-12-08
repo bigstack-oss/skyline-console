@@ -840,22 +840,6 @@ export class StepCreate extends StepAction {
     return body;
   }
 
-  async waitVolumeAvailable(id) {
-    for (let i = 0; i < 60; i++) {
-      // eslint-disable-next-line no-await-in-loop
-      const { status } = await globalVolumeStore.pureFetchDetail({ id });
-      if (status === 'available') {
-        return;
-      }
-      if (status === 'error') {
-        break;
-      }
-      // eslint-disable-next-line no-await-in-loop
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-    }
-    throw new Error(t('The install disk did not become available.'));
-  }
-
   // nova reads the firmware from the boot volume's image properties, and a
   // blank volume nova creates has none, so a UEFI install disk is created and
   // marked here first. It is deleted again if the instance is not created.
@@ -868,7 +852,7 @@ export class StepCreate extends StepAction {
       volume_type,
     });
     try {
-      await this.waitVolumeAvailable(volume.id);
+      await globalVolumeStore.waitForStatus(volume.id, 'available');
       await globalVolumeStore.changeBootable(volume.id, { bootable: true });
       await globalVolumeStore.operation(
         volume.id,

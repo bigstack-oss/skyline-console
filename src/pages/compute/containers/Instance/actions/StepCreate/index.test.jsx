@@ -14,7 +14,7 @@ jest.mock('resources/cinder/snapshot', () => ({
 }));
 jest.mock('stores/cinder/volume', () => ({
   create: jest.fn(),
-  pureFetchDetail: jest.fn(),
+  waitForStatus: jest.fn(),
   changeBootable: jest.fn(),
   operation: jest.fn(),
   delete: jest.fn(),
@@ -128,9 +128,7 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
 
   it('boots a UEFI install from a pre-created volume marked for UEFI', async () => {
     globalVolumeStore.create.mockResolvedValue({ volume: { id: 'vol-1' } });
-    globalVolumeStore.pureFetchDetail.mockResolvedValue({
-      status: 'available',
-    });
+    globalVolumeStore.waitForStatus.mockResolvedValue({});
     const step = createStep();
     const body = step.getSubmitData(formValues(iso, { firmware: 'uefi' }));
     await step.createUefiInstallDisk(body);
@@ -140,6 +138,10 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
       size: 20,
       volume_type: 'ceph',
     });
+    expect(globalVolumeStore.waitForStatus).toHaveBeenCalledWith(
+      'vol-1',
+      'available'
+    );
     expect(globalVolumeStore.changeBootable).toHaveBeenCalledWith('vol-1', {
       bootable: true,
     });
@@ -163,9 +165,7 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
 
   it('keeps the form locked while the UEFI install disk is made', async () => {
     globalVolumeStore.create.mockResolvedValue({ volume: { id: 'vol-1' } });
-    globalVolumeStore.pureFetchDetail.mockResolvedValue({
-      status: 'available',
-    });
+    globalVolumeStore.waitForStatus.mockResolvedValue({});
     const step = createStep();
     step.store.submitting = jest.fn((promise) => promise);
     step.values = formValues(iso, { firmware: 'uefi' });
@@ -178,9 +178,7 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
 
   it('deletes the UEFI install disk when the instance is not created', async () => {
     globalVolumeStore.create.mockResolvedValue({ volume: { id: 'vol-1' } });
-    globalVolumeStore.pureFetchDetail.mockResolvedValue({
-      status: 'available',
-    });
+    globalVolumeStore.waitForStatus.mockResolvedValue({});
     globalVolumeStore.delete.mockResolvedValue({});
     const step = createStep();
     step.store.create.mockRejectedValue(new Error('quota'));

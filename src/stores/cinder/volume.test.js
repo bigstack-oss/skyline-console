@@ -55,3 +55,43 @@ describe('VolumeStore detail, through the real request path', () => {
     expect(detail.attachmentsContrib).toEqual(A.attachments);
   });
 });
+
+describe('VolumeStore.waitForStatus (cubecos#2294)', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // Each poll returns the next status in the list.
+  const polls = (...statuses) =>
+    jest
+      .spyOn(VolumeStore.prototype, 'pureFetchDetail')
+      .mockImplementation(() => Promise.resolve({ status: statuses.shift() }));
+
+  it('returns the volume once it reaches the status', async () => {
+    const fetch = polls('creating', 'available');
+    const volume = await new VolumeStore().waitForStatus(
+      'vol-1',
+      'available',
+      5,
+      0
+    );
+    expect(volume.status).toBe('available');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops polling at an error status', async () => {
+    const fetch = polls('creating', 'error', 'available');
+    await expect(
+      new VolumeStore().waitForStatus('vol-1', 'available', 5, 0)
+    ).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up after the given number of tries', async () => {
+    const fetch = polls('creating', 'creating', 'creating', 'available');
+    await expect(
+      new VolumeStore().waitForStatus('vol-1', 'available', 3, 0)
+    ).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+});
