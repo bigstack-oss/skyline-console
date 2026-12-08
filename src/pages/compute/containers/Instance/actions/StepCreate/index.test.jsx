@@ -96,6 +96,32 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
     expect(volumes[2].boot_index).toBeUndefined();
   });
 
+  it('mounts a second ISO as another CD-ROM that is not booted', () => {
+    const virtio = {
+      id: 'virtio-1',
+      disk_format: 'iso',
+      size: 700 * 1024 * 1024,
+    };
+    const values = formValues(iso, {
+      extraIso: { selectedRowKeys: ['virtio-1'], selectedRows: [virtio] },
+    });
+    const { volumes } = createStep().getVolumeAndImageData(values);
+    expect(volumes.map((v) => v.device_type)).toEqual([
+      'disk',
+      'cdrom',
+      'cdrom',
+    ]);
+    expect(volumes[2]).toEqual({
+      uuid: 'virtio-1',
+      source_type: 'image',
+      volume_size: 1,
+      destination_type: 'volume',
+      volume_type: 'ceph',
+      device_type: 'cdrom',
+      delete_on_termination: true,
+    });
+  });
+
   it('sends no imageRef for an ISO install', () => {
     const body = createStep().getSubmitData(formValues(iso));
     expect(body.server.imageRef).toBeUndefined();

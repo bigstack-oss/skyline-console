@@ -249,6 +249,11 @@ export class ConfirmStep extends Base {
         key: 'firmware',
       },
       {
+        label: t('Second ISO'),
+        value: context.extraIso?.selectedRows?.[0]?.name,
+        key: 'extraIso',
+      },
+      {
         label: t('Delete Volume on Instance Delete'),
         value: this.getDeleteVolumeInstance(),
         key: 'deleteVolume',
@@ -282,6 +287,9 @@ export class ConfirmStep extends Base {
     }
     if (!isIso || !this.enableCinder) {
       baseItems = baseItems.filter((it) => it?.key !== 'firmware');
+    }
+    if (!isIso || !this.enableCinder || !context.extraIso?.selectedRows?.[0]) {
+      baseItems = baseItems.filter((it) => it?.key !== 'extraIso');
     }
     if (context.source.value.toUpperCase() !== 'BOOTABLEVOLUME') {
       baseItems = baseItems.filter((it) => it?.key !== 'deleteVolume');
