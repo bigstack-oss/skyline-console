@@ -148,6 +148,13 @@ export const canImageCreateIronicInstance = (item) =>
 
 export const canSnapshotCreateInstance = (item) => item.status === 'active';
 
+// An ISO a user may mount on an instance: one their project owns, or a public
+// one. Shared and community ISOs are left out.
+export const canMountIso = (item) =>
+  item.disk_format === 'iso' &&
+  item.status === 'active' &&
+  (item.visibility === 'public' || isOwner(item));
+
 export const getImageSystemTabs = () => {
   const valueList = [
     'others',

@@ -227,6 +227,9 @@ export class ConfirmStep extends Base {
 
   get formItems() {
     const { context } = this.props;
+    const isIso =
+      context.source.value === 'image' &&
+      context.image?.selectedRows?.[0]?.disk_format === 'iso';
     let baseItems = [
       // {
       //   label: t('Resource Pool'),
@@ -237,8 +240,18 @@ export class ConfirmStep extends Base {
         value: context.source.label,
       },
       {
-        label: t('System Disk'),
+        label: isIso ? t('Install Disk') : t('System Disk'),
         value: this.getSystemDisk(),
+      },
+      {
+        label: t('Firmware'),
+        value: context.firmware === 'uefi' ? t('UEFI') : t('BIOS'),
+        key: 'firmware',
+      },
+      {
+        label: t('Second ISO'),
+        value: context.extraIso?.selectedRows?.[0]?.name,
+        key: 'extraIso',
       },
       {
         label: t('Delete Volume on Instance Delete'),
@@ -271,6 +284,12 @@ export class ConfirmStep extends Base {
       baseItems = baseItems.filter(
         (it) => ![t('System Disk'), t('Data Disk')].includes(it.label)
       );
+    }
+    if (!isIso || !this.enableCinder) {
+      baseItems = baseItems.filter((it) => it?.key !== 'firmware');
+    }
+    if (!isIso || !this.enableCinder || !context.extraIso?.selectedRows?.[0]) {
+      baseItems = baseItems.filter((it) => it?.key !== 'extraIso');
     }
     if (context.source.value.toUpperCase() !== 'BOOTABLEVOLUME') {
       baseItems = baseItems.filter((it) => it?.key !== 'deleteVolume');

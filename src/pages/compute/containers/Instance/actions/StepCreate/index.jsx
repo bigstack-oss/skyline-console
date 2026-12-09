@@ -19,6 +19,7 @@ import { InputNumber, Badge, message as $message } from 'antd';
 import { StepAction } from 'containers/Action';
 import globalServerStore from 'stores/nova/instance';
 import globalProjectStore from 'stores/keystone/project';
+import globalVolumeStore from 'stores/cinder/volume';
 import classnames from 'classnames';
 import { isEmpty, isFinite, isString } from 'lodash';
 import { getUserData } from 'resources/nova/instance';
@@ -252,6 +253,11 @@ export class StepCreate extends StepAction {
         'Unable to create instance: batch creation is not supported when specifying IP.'
       );
     }
+    if (this.uefiBatchError) {
+      return t(
+        'Unable to create instance: batch creation is not supported when installing from an ISO with UEFI firmware.'
+      );
+    }
     return t(
       'The creation instruction has been issued, please refresh to see the actual situation in the list.'
     );
@@ -344,6 +350,17 @@ export class StepCreate extends StepAction {
       newSizeMap[label] = !newSizeMap[label] ? size : newSizeMap[label] + size;
       totalNewCount += 1 * count;
       totalNewSize += size * count;
+    }
+    if (this.isIsoInstall(data) && systemDisk.type) {
+      const isos = [data.image.selectedRows[0], this.getExtraIso(data)];
+      const { label } = systemDisk.typeOption || {};
+      isos.filter(Boolean).forEach((iso) => {
+        const isoSize = this.getImageSize(iso);
+        newCountMap[label] = (newCountMap[label] || 0) + count;
+        newSizeMap[label] = (newSizeMap[label] || 0) + isoSize * count;
+        totalNewCount += count;
+        totalNewSize += isoSize * count;
+      });
     }
     if (
       dataDisk ||
@@ -544,7 +561,7 @@ export class StepCreate extends StepAction {
     const configs = {
       min: 1,
       max:
-        sourceValue === 'bootableVolume'
+        sourceValue === 'bootableVolume' || this.isUefiIsoInstall(data)
           ? 1
           : isFinite(this.instanceQuota)
           ? this.instanceQuota
@@ -582,6 +599,77 @@ export class StepCreate extends StepAction {
         {this.renderBadge()}
       </div>
     );
+  }
+
+  isIsoInstall(values) {
+    const { source, image } = values || {};
+    return (
+      this.enableCinder &&
+      source?.value === 'image' &&
+      image?.selectedRows?.[0]?.disk_format === 'iso'
+    );
+  }
+
+  isUefiIsoInstall(values) {
+    return this.isIsoInstall(values) && values.firmware === 'uefi';
+  }
+
+  getImageSize(image) {
+    const { min_disk = 0, size = 0 } = image;
+    return Math.max(min_disk, Math.ceil(size / 1024 / 1024 / 1024), 1);
+  }
+
+  getIsoSize(values) {
+    return this.getImageSize(values.image.selectedRows[0]);
+  }
+
+  getExtraIso(values) {
+    return values.extraIso?.selectedRows?.[0];
+  }
+
+  // The instance boots from a blank install disk and falls back to the ISO,
+  // a read-only CD-ROM, while that disk has nothing bootable on it. Every
+  // image property comes from the boot_index 0 volume, so nothing set on the
+  // ISO image reaches the instance.
+  getIsoInstallVolumes(values) {
+    const { image, systemDisk } = values;
+    const { deleteType, type, size } = systemDisk || {};
+    const extraIso = this.getExtraIso(values);
+    const extraCdrom = extraIso
+      ? [
+          {
+            uuid: extraIso.id,
+            source_type: 'image',
+            volume_size: this.getImageSize(extraIso),
+            destination_type: 'volume',
+            volume_type: type,
+            device_type: 'cdrom',
+            delete_on_termination: true,
+          },
+        ]
+      : [];
+    return [
+      {
+        boot_index: 0,
+        source_type: 'blank',
+        volume_size: size,
+        destination_type: 'volume',
+        volume_type: type,
+        device_type: 'disk',
+        delete_on_termination: deleteType === 1,
+      },
+      {
+        boot_index: 1,
+        uuid: image.selectedRowKeys[0],
+        source_type: 'image',
+        volume_size: this.getIsoSize(values),
+        destination_type: 'volume',
+        volume_type: type,
+        device_type: 'cdrom',
+        delete_on_termination: true,
+      },
+      ...extraCdrom,
+    ];
   }
 
   getVolumeAndImageData(values) {
@@ -658,16 +746,11 @@ export class StepCreate extends StepAction {
           };
         })
       : [];
-    if (
-      sourceValue === 'image' &&
-      image.selectedRows[0].disk_format === 'iso' &&
-      dataVolumes[0] &&
-      bootFromVolume
-    ) {
-      dataVolumes[0].boot_index = 0;
-      dataVolumes[0].device_type = 'disk';
-      rootVolume.boot_index = 1;
-      rootVolume.device_type = 'cdrom';
+    if (this.isIsoInstall(values)) {
+      return {
+        volumes: [...this.getIsoInstallVolumes(values), ...dataVolumes],
+        imageRef: null,
+      };
     }
     const volumes = isEmpty(rootVolume)
       ? [...dataVolumes]
@@ -730,6 +813,10 @@ export class StepCreate extends StepAction {
       this.ipBatchError = true;
       return null;
     }
+    this.uefiBatchError = this.isUefiIsoInstall(values) && count > 1;
+    if (this.uefiBatchError) {
+      return null;
+    }
     const { selectedRows: securityGroupSelectedRows = [] } =
       securityGroup || {};
     const server = {
@@ -779,6 +866,49 @@ export class StepCreate extends StepAction {
     return body;
   }
 
+  // nova reads the firmware from the boot volume's image properties, and a
+  // blank volume nova creates has none, so a UEFI install disk is created and
+  // marked here first. It is deleted again if the instance is not created.
+  async createUefiInstallDisk(body) {
+    const bdm = body.server.block_device_mapping_v2;
+    const { volume_size, volume_type, delete_on_termination } = bdm[0];
+    const { volume } = await globalVolumeStore.create({
+      name: `${body.server.name}-install-disk`,
+      size: volume_size,
+      volume_type,
+    });
+    try {
+      await globalVolumeStore.waitForStatus(volume.id, 'available');
+      await globalVolumeStore.changeBootable(volume.id, { bootable: true });
+      await globalVolumeStore.operation(
+        volume.id,
+        { metadata: { hw_firmware_type: 'uefi' } },
+        'os-set_image_metadata'
+      );
+      bdm[0] = {
+        boot_index: 0,
+        uuid: volume.id,
+        source_type: 'volume',
+        destination_type: 'volume',
+        device_type: 'disk',
+        delete_on_termination,
+      };
+      return await this.store.create(body);
+    } catch (e) {
+      await globalVolumeStore.delete({ id: volume.id }).catch(() => {});
+      throw e;
+    }
+  }
+
+  createServer(body) {
+    if (this.isUefiIsoInstall(this.values)) {
+      // The form stays locked while the install disk is made, not only
+      // while nova is called.
+      return this.store.submitting(this.createUefiInstallDisk(body));
+    }
+    return this.store.create(body);
+  }
+
   onSubmit = (body) => {
     if (!body) {
       if (this.errorMsg) {
@@ -786,7 +916,7 @@ export class StepCreate extends StepAction {
       }
       return Promise.reject();
     }
-    return this.store.create(body);
+    return this.createServer(body);
   };
 
   onOk = () => {
