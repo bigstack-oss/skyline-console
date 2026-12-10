@@ -15,6 +15,7 @@
 import SoftDelete from './SoftDelete';
 // import CreateImage from './CreateImage';
 import CreateSnapshot from './CreateSnapshot';
+import Clone from './Clone';
 import AttachInterface from './AttachInterface';
 import StepCreateAction from './StepCreate';
 import CreateIronic from './CreateIronic';
@@ -130,7 +131,7 @@ const actionConfigs = {
       },
       {
         title: t('Backups & Snapshots'),
-        actions: [CreateSnapshot],
+        actions: [CreateSnapshot, Clone],
       },
       {
         title: t('Configuration Update'),
