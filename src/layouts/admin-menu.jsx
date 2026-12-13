@@ -108,6 +108,12 @@ const renderMenu = (t) => {
           ],
         },
         {
+          path: '/compute/placement-rule-admin',
+          name: t('Placement Rules'),
+          key: 'placementRuleAdmin',
+          level: 1,
+        },
+        {
           path: '/compute/image-admin',
           name: t('Images'),
           key: 'imageAdmin',
