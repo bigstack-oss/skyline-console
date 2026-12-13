@@ -30,6 +30,7 @@ import Keypair from '../containers/Keypair';
 import KeypairDetail from '../containers/Keypair/Detail';
 import ServerGroup from '../containers/ServerGroup';
 import ServerGroupDetail from '../containers/ServerGroup/Detail';
+import PlacementRule from '../containers/PlacementRule';
 import ImageDetail from '../containers/Image/Detail';
 import Hypervisors from '../containers/Hypervisors';
 import HypervisorDetail from '../containers/Hypervisors/Hypervisor/Detail';
@@ -108,6 +109,11 @@ export default [
       {
         path: `${PATH}/server-group-admin/detail/:id`,
         component: ServerGroupDetail,
+        exact: true,
+      },
+      {
+        path: `${PATH}/placement-rule-admin`,
+        component: PlacementRule,
         exact: true,
       },
       {
