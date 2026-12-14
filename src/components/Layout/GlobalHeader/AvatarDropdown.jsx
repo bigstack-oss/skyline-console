@@ -141,7 +141,9 @@ export class AvatarDropdown extends React.Component {
         >
           <span className={styles['user-label-wrap']}>
             <span className={styles['user-label']}>{t('User')}</span>
-            <span>{username}</span>
+            <span className={styles['user-name']} title={username}>
+              {username}
+            </span>
           </span>
           <Button
             type="link"
