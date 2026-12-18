@@ -1,3 +1,4 @@
+import client from 'client';
 import Notify from 'components/Notify';
 import { cloneApi } from 'src/apis/cloneApi';
 import { Clone, cloneNetworks, sourceNicNetworks, watchClone } from './Clone';
@@ -7,8 +8,14 @@ import { Clone, cloneNetworks, sourceNicNetworks, watchClone } from './Clone';
 jest.mock('containers/Action', () => ({
   ModalAction: function ModalAction() {},
 }));
+const mockFetchPorts = jest.fn();
 jest.mock('stores/neutron/port', () => ({
-  PortStore: function PortStore() {},
+  PortStore: function PortStore() {
+    this.fetchList = mockFetchPorts;
+  },
+}));
+jest.mock('client', () => ({
+  neutron: { networks: { show: jest.fn() } },
 }));
 jest.mock('components/Notify', () => ({
   success: jest.fn(),
@@ -202,5 +209,95 @@ describe('Clone (cubecos#2316)', () => {
       'Unable to follow the clone {name}.',
       'It has not finished in {hours} hours. Check the instance list.'
     );
+  });
+});
+
+describe('Clone default networks (cubecos#2316)', () => {
+  // A row of the instance list or detail page (serverRowFromShow): nova's
+  // addresses are only in origin_data. NIC order: net-b, then net-a.
+  const row = {
+    id: 'server-1',
+    name: 'web',
+    fixed_addresses: ['10.0.1.5', '10.0.0.5'],
+    origin_data: {
+      addresses: {
+        'net-b-name': [address('fa:00', '10.0.1.5')],
+        'net-a-name': [address('fa:01', '10.0.0.5')],
+      },
+    },
+  };
+  // Neutron lists the ports in another order.
+  const ports = [
+    { mac_address: 'fa:01', network_id: 'net-a' },
+    { mac_address: 'fa:00', network_id: 'net-b' },
+  ];
+  const networks = {
+    'net-a': { id: 'net-a', name: 'net-a-name', subnets: ['sub-a'] },
+    'net-b': { id: 'net-b', name: 'net-b-name', subnets: ['sub-b'] },
+    'net-c': { id: 'net-c', name: 'net-c-name', subnets: [] },
+  };
+
+  const createAction = (picked) => {
+    const action = Object.create(Clone.prototype);
+    action.item = row;
+    action.setState = jest.fn();
+    action.form = {
+      getFieldValue: () => picked,
+      setFieldsValue: jest.fn(),
+    };
+    action.formRef = { current: action.form };
+    return action;
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchPorts.mockResolvedValue(ports);
+    client.neutron.networks.show.mockImplementation((id) =>
+      networks[id]
+        ? Promise.resolve({ network: networks[id] })
+        : Promise.reject(new Error('404'))
+    );
+  });
+
+  it('keeps the NIC order of a list row and shows the networks as selected', async () => {
+    const action = createAction(undefined);
+    await action.fetchNetworks();
+
+    expect(action.sourceNics).toEqual(['net-b', 'net-a']);
+    const network = {
+      selectedRowKeys: ['net-b', 'net-a'],
+      selectedRows: [
+        { id: 'net-b', key: 'net-b', name: 'net-b-name' },
+        { id: 'net-a', key: 'net-a', name: 'net-a-name' },
+      ],
+    };
+    expect(action.setState).toHaveBeenCalledWith({ network });
+    expect(action.form.setFieldsValue).toHaveBeenCalledWith({ network });
+  });
+
+  it('keeps networks the user picked while the ports loaded', async () => {
+    const action = createAction({ selectedRowKeys: ['net-c'] });
+    await action.fetchNetworks();
+    expect(action.form.setFieldsValue).not.toHaveBeenCalled();
+  });
+
+  it('leaves out a network without a subnet and keeps one it cannot read', async () => {
+    mockFetchPorts.mockResolvedValue([
+      { mac_address: 'fa:00', network_id: 'net-b' },
+      { mac_address: 'fa:02', network_id: 'net-c' },
+      { mac_address: 'fa:03', network_id: 'net-x' },
+    ]);
+    const action = createAction(undefined);
+    await action.fetchNetworks();
+
+    expect(action.setState).toHaveBeenCalledWith({
+      network: {
+        selectedRowKeys: ['net-b', 'net-x'],
+        selectedRows: [
+          { id: 'net-b', key: 'net-b', name: 'net-b-name' },
+          { id: 'net-x', key: 'net-x', name: 'net-x' },
+        ],
+      },
+    });
   });
 });
