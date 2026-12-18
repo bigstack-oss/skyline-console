@@ -17,8 +17,10 @@ const servers = {
 };
 
 // Mock at the HTTP layer: the audit list, and servers by id (vm-c is gone).
-const mockHttp = (audits) => {
+// postFailures: how many audit creates fail before one works.
+const mockHttp = (audits, { postFailures = 0 } = {}) => {
   const calls = { patch: [], post: [], delete: [] };
+  let failures = postFailures;
   jest.spyOn(httpRequest.request, 'get').mockImplementation((url) => {
     if (url.endsWith('audits/detail')) {
       return Promise.resolve({ audits });
@@ -35,6 +37,10 @@ const mockHttp = (audits) => {
   ['patch', 'post', 'delete'].forEach((method) => {
     jest.spyOn(httpRequest.request, method).mockImplementation((url, data) => {
       calls[method].push({ url, data });
+      if (method === 'post' && failures > 0) {
+        failures -= 1;
+        return Promise.reject(new Error('503'));
+      }
       return Promise.resolve({});
     });
   });
@@ -129,5 +135,65 @@ describe('PlacementRuleStore', () => {
     const calls = mockHttp([audit('ONGOING', [R1, R2])]);
     await new PlacementRuleStore().deleteRule('web');
     expect(calls.patch[0].data[0].value).toEqual({ rules: [R2] });
+  });
+
+  it('tries the create again when it fails once after the stopped audit is deleted', async () => {
+    const calls = mockHttp([audit('FAILED', [R1])], { postFailures: 1 });
+    const store = new PlacementRuleStore();
+    await store.createRule(R2);
+    expect(calls.post).toHaveLength(2);
+    expect(store.unsavedRules).toBeNull();
+  });
+
+  it('keeps the rules, to show and save again, when the create keeps failing', async () => {
+    const calls = mockHttp([audit('FAILED', [R1])], { postFailures: 2 });
+    const store = new PlacementRuleStore();
+    await expect(store.createRule(R2)).rejects.toThrow('503');
+    expect(calls.delete).toHaveLength(1);
+    expect(store.unsavedRules).toEqual([R1, R2]);
+
+    // the audit is gone now: the page lists the kept rules
+    jest.restoreAllMocks();
+    mockHttp([]);
+    expect((await store.fetchList()).map((it) => it.id)).toEqual(['web', 'db']);
+
+    // the next save creates the audit with them
+    jest.restoreAllMocks();
+    const again = mockHttp([]);
+    const R3 = { name: 'cache', type: 'affinity', instances: [] };
+    await store.createRule(R3);
+    expect(again.post[0].data.parameters).toEqual({ rules: [R1, R2, R3] });
+    expect(store.unsavedRules).toBeNull();
+  });
+
+  it('refuses to edit a rule that was deleted meanwhile', async () => {
+    const calls = mockHttp([audit('ONGOING', [R2])]);
+    await expect(
+      new PlacementRuleStore().updateRule('web', R1)
+    ).rejects.toThrow();
+    expect(calls.patch).toEqual([]);
+  });
+
+  it('lists rules written by hand without failing', async () => {
+    mockHttp([
+      audit('ONGOING', [
+        { name: 'odd', type: 'affinity', instances: 'vm-a' },
+        { name: 'twice', type: 'anti-affinity', instances: ['vm-a', 'vm-a'] },
+        { name: 'new-type', type: 'soft-affinity', instances: ['vm-a'] },
+        {
+          name: 'off',
+          type: 'affinity',
+          enabled: false,
+          instances: ['vm-a', 'vm-down'],
+        },
+      ]),
+    ]);
+    const rows = await new PlacementRuleStore().fetchList();
+    const byName = Object.fromEntries(rows.map((it) => [it.name, it]));
+    expect(byName.odd.members).toEqual([]);
+    expect(byName.twice.members.map((it) => it.id)).toEqual(['vm-a']);
+    expect(byName.twice.status).toBe('met');
+    expect(byName['new-type'].status).toBe('unknown');
+    expect(byName.off.status).toBe('disabled');
   });
 });

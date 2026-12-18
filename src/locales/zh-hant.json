@@ -2552,6 +2552,8 @@
   "TCP Connections": "TCP 連線數",
   "The following volumes can not change type and need to be deselected: {names}": "以下雲硬碟無法變更類型，請取消選取：{names}",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "規則目前沒有被套用：它們的 watcher audit 狀態是 {state}。儲存任何一條規則就會重新開始。",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "以下規則尚未儲存：watcher 沒有建立它們的 audit。儲存任何一條規則會再試一次。",
+  "The rule {name} no longer exists": "規則 {name} 已不存在",
   "This instance has no recorded hotplug ceiling yet": "此虛擬機尚未記錄熱插拔上限",
   "This instance opts out of live resize": "此虛擬機已停用即時變更規格",
   "TLS Disabled": "已停用 TLS",

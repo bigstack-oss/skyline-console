@@ -90,10 +90,11 @@ export class Create extends ModalAction {
       {
         name: 'name',
         label: t('Name'),
-        type: 'input-name',
-        required: true,
-        disabled: this.isEdit,
-        validator: this.checkName,
+        // A name is not changed by an edit, and one written outside the
+        // console may not pass the name check.
+        type: this.isEdit ? 'label' : 'input-name',
+        required: !this.isEdit,
+        validator: this.isEdit ? undefined : this.checkName,
       },
       {
         name: 'type',

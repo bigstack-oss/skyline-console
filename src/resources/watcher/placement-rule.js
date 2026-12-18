@@ -60,9 +60,13 @@ export const isRuleMet = (rule, hosts) => {
   return !hosts.some((h) => ruleHosts.includes(h));
 };
 
+// Unknown: a type the strategy skips, or a VM whose host is not known.
 export const getRuleStatus = (rule, hosts) => {
   if (rule.enabled === false) {
     return 'disabled';
+  }
+  if (!Object.keys(ruleType).includes(rule.type) || hosts.some((it) => !it)) {
+    return 'unknown';
   }
   return isRuleMet(rule, hosts) ? 'met' : 'unmet';
 };

@@ -2552,6 +2552,8 @@
   "TCP Connections": "TCP连接数",
   "The following volumes can not change type and need to be deselected: {names}": "以下云硬盘无法修改类型，请取消选择：{names}",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "规则目前没有被应用：它们的 watcher audit 状态是 {state}。保存任意一条规则即会重新开始。",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "以下规则尚未保存：watcher 没有建立它们的 audit。保存任何一条规则会再试一次。",
+  "The rule {name} no longer exists": "规则 {name} 已不存在",
   "This instance has no recorded hotplug ceiling yet": "此虚拟机尚未记录热插拔上限",
   "This instance opts out of live resize": "该云主机已禁用热修改配置",
   "TLS Disabled": "TLS禁用",

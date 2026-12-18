@@ -2525,6 +2525,8 @@
   "TCP": "TCP",
   "TCP Connections": "TCP Bağlantıları",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "Kurallar uygulanmıyor: watcher denetimlerinin durumu {state}. Herhangi bir kuralı kaydetmek onu yeniden başlatır.",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "Aşağıdaki kurallar kaydedilmedi: watcher denetimlerini oluşturmadı. Herhangi bir kuralı kaydetmek yeniden dener.",
+  "The rule {name} no longer exists": "{name} kuralı artık mevcut değil",
   "TLS Disabled": "TLS Devre Dışı",
   "Together on one host": "Tek bir ana bilgisayarda birlikte",
   "TTL": "TTL",
