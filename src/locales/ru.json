@@ -2777,6 +2777,7 @@
   "Unable to create volume: insufficient quota to create resources.": "Невозможно создать диск: недостаточно квот для создания ресурсов.",
   "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.": "Невозможно удалить маршрутизатор \"{ name }\". Внешний шлюз открыт, сначала очистите внешний шлюз.",
   "Unable to follow the clone {name}.": "Не удалось отследить клонирование {name}.",
+  "It has not finished in {hours} hours. Check the instance list.": "Клонирование не завершилось за {hours} ч. Проверьте список инстансов.",
   "Unable to get {name} detail.": "Невозможно получить информацию о {name}.",
   "Unable to get {name}.": "Невозможно получить {name}.",
   "Unable to get {title}, please go back to ": "Невозможно получить {title}, вернитесь на предыдущую страницу: ",

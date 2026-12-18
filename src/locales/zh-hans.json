@@ -2784,6 +2784,7 @@
   "Unable to create volume: insufficient quota to create resources.": "无法创建云硬盘：超过配额。",
   "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.": "无法删除路由器\"{ name }\"。公网网关已打开，请先关闭公网网关。",
   "Unable to follow the clone {name}.": "无法追踪克隆 {name} 的进度。",
+  "It has not finished in {hours} hours. Check the instance list.": "超过 {hours} 小时仍未完成，请查看云主机列表。",
   "Unable to get {name} detail.": "无法获取{name}详情。",
   "Unable to get {name}.": "无法获取{name}。",
   "Unable to get {title}, please go back to ": "无法获取{title}，请返回",

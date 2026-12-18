@@ -2740,6 +2740,7 @@
   "Unable to create volume: insufficient quota to create resources.": "Disk oluşturulamıyor: Kaynakları oluşturmak için yeterli kota yok.",
   "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.": "\"{ name }\" adlı yönlendirici silinemedi. Dış ağ geçidi açık, lütfen önce dış ağ geçidini temizleyin.",
   "Unable to follow the clone {name}.": "{name} klonunun ilerlemesi izlenemiyor.",
+  "It has not finished in {hours} hours. Check the instance list.": "{hours} saatte tamamlanmadı. Sanal makine listesini kontrol edin.",
   "Unable to get {name} detail.": "{name} ayrıntısı alınamıyor.",
   "Unable to get {name}.": "{name} alınamıyor.",
   "Unable to get {title}, please go back to ": "{title} alınamıyor, lütfen geri dönün ",
