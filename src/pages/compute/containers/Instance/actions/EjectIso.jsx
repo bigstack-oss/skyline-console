@@ -21,6 +21,7 @@ import { InstanceVolumeStore } from 'stores/nova/instance-volume';
 import { ModalAction } from 'containers/Action';
 import {
   isActiveOrShutOff,
+  isIronicInstance,
   isNotLocked,
   isShutOff,
 } from 'resources/nova/instance';
@@ -58,6 +59,7 @@ export class EjectIso extends ModalAction {
         !isAdminPage &&
         isActiveOrShutOff(item) &&
         isNotLocked(item) &&
+        !isIronicInstance(item) &&
         attached.length > 0
     );
   };

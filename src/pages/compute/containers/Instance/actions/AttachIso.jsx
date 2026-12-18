@@ -20,6 +20,7 @@ import { ImageStore } from 'stores/glance/image';
 import { ModalAction } from 'containers/Action';
 import {
   isActiveOrShutOff,
+  isIronicInstance,
   isNotLocked,
   isShutOff,
 } from 'resources/nova/instance';
@@ -50,7 +51,8 @@ export class AttachIso extends ModalAction {
       globalRootStore.checkEndpoint('cinder') &&
         !isAdminPage &&
         isActiveOrShutOff(item) &&
-        isNotLocked(item)
+        isNotLocked(item) &&
+        !isIronicInstance(item)
     );
   };
 

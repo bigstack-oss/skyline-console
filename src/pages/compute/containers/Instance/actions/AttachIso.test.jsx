@@ -20,6 +20,7 @@ jest.mock('stores/glance/image', () => ({
 jest.mock('stores/root', () => ({ checkEndpoint: () => true }));
 jest.mock('resources/nova/instance', () => ({
   isActiveOrShutOff: (it) => ['active', 'shutoff'].includes(it.status),
+  isIronicInstance: (it) => !!it.ironic,
   isNotLocked: (it) => !it.locked,
   isShutOff: (it) => it.status === 'shutoff',
 }));
@@ -46,6 +47,15 @@ describe('AttachIso (cubecos#2294)', () => {
     globalVolumeStore.waitForStatus.mockResolvedValue({});
     globalVolumeStore.operation.mockResolvedValue({});
     globalVolumeStore.delete.mockResolvedValue({});
+  });
+
+  it('is not offered on a bare metal instance', async () => {
+    await expect(AttachIso.allowed({ status: 'shutoff' }, {})).resolves.toBe(
+      true
+    );
+    await expect(
+      AttachIso.allowed({ status: 'shutoff', ironic: true }, {})
+    ).resolves.toBe(false);
   });
 
   it('blocks the submit until the instance is shut off', () => {
