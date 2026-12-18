@@ -216,7 +216,11 @@ export class BaseStep extends Base {
       return;
     }
     if (image) {
-      await this.imageStore.fetchDetail({ id: image });
+      const detail = await this.imageStore.fetchDetail({ id: image });
+      // The Second ISO list is read from the image list.
+      if (detail?.disk_format === 'iso') {
+        await this.imageStore.fetchList({ all_projects: this.hasAdminRole });
+      }
     } else {
       await this.imageStore.fetchList({ all_projects: this.hasAdminRole });
     }
@@ -367,14 +371,21 @@ export class BaseStep extends Base {
   // install disk. One updateContext call: each call merges into the context
   // as it was before the event, so a second call would drop the image.
   onImageChange = (value) => {
-    const { disk_format } = value?.selectedRows?.[0] || {};
-    if (disk_format !== 'iso') {
-      this.updateContext({ image: value });
-      return;
+    const { id, disk_format } = value?.selectedRows?.[0] || {};
+    const context = { image: value };
+    // The Second ISO list leaves out the main image, so a Second ISO that is
+    // now the main image is cleared.
+    const extraIso = this.formRef.current?.getFieldValue('extraIso');
+    if (id && extraIso?.selectedRowKeys?.includes(id)) {
+      context.extraIso = { selectedRowKeys: [], selectedRows: [] };
+      this.updateFormValue('extraIso', context.extraIso);
     }
-    this.updateFormValue('bootFromVolume', true);
-    this.updateContext({ image: value, bootFromVolume: true });
-    this.setState({ bootFromVolume: true });
+    if (disk_format === 'iso') {
+      context.bootFromVolume = true;
+      this.updateFormValue('bootFromVolume', true);
+      this.setState({ bootFromVolume: true });
+    }
+    this.updateContext(context);
   };
 
   getImageExtraWords() {
