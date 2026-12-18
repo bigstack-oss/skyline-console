@@ -2784,6 +2784,7 @@
   "Unable to create volume: insufficient quota to create resources.": "無法建立磁碟區：配額不足，無法建立資源。",
   "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.": "無法刪除路由器 \"{ name }\"。公有網路閘道已開啟，請先關閉公有網路閘道。",
   "Unable to follow the clone {name}.": "無法追蹤複製 {name} 的進度。",
+  "It has not finished in {hours} hours. Check the instance list.": "超過 {hours} 小時仍未完成，請查看虛擬機列表。",
   "Unable to get {name} detail.": "無法取得 {name} 詳情。",
   "Unable to get {name}.": "無法取得 {name}。",
   "Unable to get {title}, please go back to ": "無法取得 {title}，請返回",

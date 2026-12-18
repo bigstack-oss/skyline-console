@@ -27,6 +27,8 @@ import { cloneApi } from 'src/apis/cloneApi';
 
 const pollInterval = 3000;
 const maxPollFailures = 5;
+// The API waits up to an hour for each disk and 30 minutes for the boot.
+const maxPollTime = 2 * 60 * 60 * 1000;
 
 const sleep = (ms) =>
   new Promise((resolve) => {
@@ -70,7 +72,16 @@ const errorMessage = (err) => {
 // ended. It keeps going after the dialog closes.
 export const watchClone = async (id, name, wait = sleep) => {
   let failures = 0;
-  for (;;) {
+  for (let waited = 0; ; waited += pollInterval) {
+    if (waited >= maxPollTime) {
+      Notify.error(
+        t('Unable to follow the clone {name}.', { name }),
+        t('It has not finished in {hours} hours. Check the instance list.', {
+          hours: maxPollTime / 3600000,
+        })
+      );
+      return null;
+    }
     // eslint-disable-next-line no-await-in-loop
     await wait(pollInterval);
     let task;
