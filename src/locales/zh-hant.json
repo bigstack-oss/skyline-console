@@ -2923,6 +2923,8 @@
   "Volume Type Detail": "磁碟區類型詳情",
   "Volume Types": "磁碟區類型",
   "Volume {id} did not become {status}.": "雲硬碟 {id} 未能變成 {status}。",
+  "Volume {id} could not be deleted.": "雲硬碟 {id} 無法刪除。",
+  "Volume {name} was not deleted. Delete it on the Volumes page.": "雲硬碟 {name} 未被刪除，請到磁碟區頁面刪除。",
   "Volumes": "磁碟區",
   "Wallis And Futuna Islands": "瓦利斯和富圖納群島",
   "Warn": "警告",

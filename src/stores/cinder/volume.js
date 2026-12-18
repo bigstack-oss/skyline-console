@@ -192,6 +192,32 @@ export class VolumeStore extends Base {
     throw new Error(t('Volume {id} did not become {status}.', { id, status }));
   }
 
+  // Deletes the volume once cinder allows it: a volume still being created,
+  // downloaded or detached cannot be deleted yet. A volume that is already
+  // gone counts as deleted; a status request that fails is tried again.
+  async deleteWhenReady(id, tries = 150, interval = 2000) {
+    for (let i = 0; i < tries; i++) {
+      let volume = null;
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        volume = await this.pureFetchDetail({ id });
+      } catch (e) {
+        if (e?.response?.status === 404) {
+          return;
+        }
+      }
+      const { status = '' } = volume || {};
+      if (status === 'available' || status.startsWith('error')) {
+        // eslint-disable-next-line no-await-in-loop
+        await this.client.delete(id);
+        return;
+      }
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => setTimeout(resolve, interval));
+    }
+    throw new Error(t('Volume {id} could not be deleted.', { id }));
+  }
+
   @action
   update(id, data) {
     const body = { [this.responseKey]: data };

@@ -2923,6 +2923,8 @@
   "Volume Type Detail": "云硬盘类型详情",
   "Volume Types": "云硬盘类型",
   "Volume {id} did not become {status}.": "云硬盘 {id} 未能变为 {status}。",
+  "Volume {id} could not be deleted.": "云硬盘 {id} 无法删除。",
+  "Volume {name} was not deleted. Delete it on the Volumes page.": "云硬盘 {name} 未被删除，请到云硬盘页面删除。",
   "Volumes": "云硬盘",
   "Wallis And Futuna Islands": "沃利斯和富图纳群岛",
   "Warn": "警告",

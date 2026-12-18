@@ -26,6 +26,7 @@ import { getUserData } from 'resources/nova/instance';
 import { getAllDataDisks } from 'resources/cinder/snapshot';
 import { getGiBValue } from 'utils/index';
 import Notify from 'components/Notify';
+import { deleteCreatedVolume } from '../deleteCreatedVolume';
 import ConfirmStep from './ConfirmStep';
 import SystemStep from './SystemStep';
 import NetworkStep from './NetworkStep';
@@ -895,7 +896,9 @@ export class StepCreate extends StepAction {
       };
       return await this.store.create(body);
     } catch (e) {
-      await globalVolumeStore.delete({ id: volume.id }).catch(() => {});
+      // Not awaited: the form shows why the instance was not created while
+      // the install disk is deleted.
+      deleteCreatedVolume(volume);
       throw e;
     }
   }
@@ -933,10 +936,15 @@ export class StepCreate extends StepAction {
         Notify.success(this.successText);
       },
       (err) => {
-        if (!err || isEmpty(err)) {
+        // An Error has no enumerable keys, so isEmpty would skip it too.
+        if (!err || (!(err instanceof Error) && isEmpty(err))) {
           return;
         }
         const { response: { data: responseData } = {} } = err || {};
+        if (!responseData && err.message) {
+          Notify.error(this.errorText, err.message);
+          return;
+        }
         const { forbidden: { message = '' } = {} } = responseData || {};
         if (
           message &&

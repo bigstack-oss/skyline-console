@@ -2916,6 +2916,8 @@
   "Volume Type Detail": "Подробности типа диска",
   "Volume Types": "Типы Дисков",
   "Volume {id} did not become {status}.": "Том {id} не перешёл в состояние {status}.",
+  "Volume {id} could not be deleted.": "Не удалось удалить том {id}.",
+  "Volume {name} was not deleted. Delete it on the Volumes page.": "Том {name} не удалён. Удалите его на странице «Диски».",
   "Volumes": "Диски",
   "Wallis And Futuna Islands": "Уоллис и Футуна",
   "Warn": "Предупреждение",
