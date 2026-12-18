@@ -84,6 +84,10 @@ export const isOsDisk = (item) => {
   return false;
 };
 
+// A volume made from an ISO image: the CD-ROM of an instance installed from it.
+export const isIsoVolume = (item) =>
+  (item.origin_data || item).volume_image_metadata?.disk_format === 'iso';
+
 export const updateVolume = (volume) => {
   return {
     ...volume,
