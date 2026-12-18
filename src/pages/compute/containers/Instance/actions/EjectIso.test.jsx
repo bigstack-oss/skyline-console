@@ -21,6 +21,7 @@ jest.mock('stores/nova/instance-volume', () => ({
 jest.mock('stores/root', () => ({ checkEndpoint: () => true }));
 jest.mock('resources/nova/instance', () => ({
   isActiveOrShutOff: (it) => ['active', 'shutoff'].includes(it.status),
+  isIronicInstance: (it) => !!it.ironic,
   isNotLocked: (it) => !it.locked,
   isShutOff: (it) => it.status === 'shutoff',
 }));
@@ -69,6 +70,9 @@ describe('EjectIso (cubecos#2294)', () => {
     await expect(EjectIso.allowed(listItem, {})).resolves.toBe(true);
     await expect(
       EjectIso.allowed({ status: 'active', origin_data: {} }, {})
+    ).resolves.toBe(false);
+    await expect(
+      EjectIso.allowed({ ...listItem, ironic: true }, {})
     ).resolves.toBe(false);
   });
 
