@@ -111,6 +111,7 @@ const renderMenu = (t) => {
           path: '/compute/placement-rule-admin',
           name: t('Placement Rules'),
           key: 'placementRuleAdmin',
+          endpoints: 'watcher',
           level: 1,
         },
         {

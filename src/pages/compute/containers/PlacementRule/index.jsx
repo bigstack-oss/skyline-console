@@ -23,6 +23,7 @@ import {
   stoppedAuditStates,
 } from 'resources/watcher/placement-rule';
 import { getOptions } from 'utils';
+import { watcherEndpoint } from 'client/client/constants';
 import actionConfigs from './actions';
 
 export class PlacementRule extends Base {
@@ -36,6 +37,14 @@ export class PlacementRule extends Base {
 
   get name() {
     return t('placement rules');
+  }
+
+  get endpoint() {
+    return watcherEndpoint();
+  }
+
+  get checkEndpoint() {
+    return true;
   }
 
   renderHeader() {
@@ -74,6 +83,8 @@ export class PlacementRule extends Base {
     {
       title: t('Instances'),
       dataIndex: 'members',
+      stringify: (members) =>
+        members.map((it) => `${it.name} · ${it.host || '-'}`).join('\n'),
       render: (members) =>
         members.map((it) => (
           <div key={it.id}>
