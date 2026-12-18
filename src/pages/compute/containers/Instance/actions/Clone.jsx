@@ -14,6 +14,7 @@
 
 import React from 'react';
 import { inject, observer } from 'mobx-react';
+import client from 'client';
 import { PortStore } from 'stores/neutron/port';
 import { ModalAction } from 'containers/Action';
 import Notify from 'components/Notify';
@@ -164,7 +165,8 @@ export class Clone extends ModalAction {
     );
   }
 
-  // The source's networks become the default once its ports are read.
+  // The source's networks become the default once its ports are read. The
+  // rows carry nova's addresses only in origin_data.
   async fetchNetworks() {
     let ports = [];
     try {
@@ -173,12 +175,37 @@ export class Clone extends ModalAction {
       // Without the source's ports the networks start unpicked.
       return;
     }
-    this.sourceNics = sourceNicNetworks(this.item.addresses, ports);
-    const network = { selectedRowKeys: [...new Set(this.sourceNics)] };
+    const { addresses } = this.item.origin_data || this.item;
+    this.sourceNics = sourceNicNetworks(addresses, ports);
+    const rows = await this.fetchSourceNetworks([...new Set(this.sourceNics)]);
+    const network = {
+      selectedRowKeys: rows.map((it) => it.id),
+      selectedRows: rows,
+    };
     this.setState({ network });
-    if (this.formRef.current) {
-      this.formRef.current.setFieldsValue({ network });
+    // A pick the user made while the ports loaded is kept.
+    const form = this.formRef.current;
+    const picked = form && form.getFieldValue('network');
+    if (form && !(picked && picked.selectedRowKeys?.length)) {
+      form.setFieldsValue({ network });
     }
+  }
+
+  // The rows the network table shows as selected. A network the table does
+  // not let the user pick, one without a subnet, is left out; one that
+  // cannot be read is kept, named by its id.
+  async fetchSourceNetworks(ids) {
+    const rows = await Promise.all(
+      ids.map((id) =>
+        client.neutron.networks
+          .show(id)
+          .then(({ network }) => network)
+          .catch(() => ({ id, name: id }))
+      )
+    );
+    return rows
+      .filter((it) => !Array.isArray(it.subnets) || it.subnets.length > 0)
+      .map(({ id, name }) => ({ id, key: id, name }));
   }
 
   get defaultValue() {
