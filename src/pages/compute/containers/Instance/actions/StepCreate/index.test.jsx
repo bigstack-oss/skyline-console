@@ -1,5 +1,7 @@
 import globalVolumeStore from 'stores/cinder/volume';
+import Notify from 'components/Notify';
 import { StepCreate } from './index';
+import { deleteCreatedVolume } from '../deleteCreatedVolume';
 
 // The Action base and the steps pull in webpack-only imports (loader syntax,
 // images) that jest cannot load. The request building below needs none of them.
@@ -8,7 +10,14 @@ jest.mock('./BaseStep', () => () => null);
 jest.mock('./NetworkStep', () => () => null);
 jest.mock('./SystemStep', () => () => null);
 jest.mock('./ConfirmStep', () => () => null);
-jest.mock('components/Notify', () => ({}));
+jest.mock('components/Notify', () => ({
+  error: jest.fn(),
+  errorWithDetail: jest.fn(),
+  success: jest.fn(),
+}));
+jest.mock('../deleteCreatedVolume', () => ({
+  deleteCreatedVolume: jest.fn(),
+}));
 jest.mock('resources/cinder/snapshot', () => ({
   getAllDataDisks: ({ dataDisk }) => dataDisk,
 }));
@@ -17,7 +26,6 @@ jest.mock('stores/cinder/volume', () => ({
   waitForStatus: jest.fn(),
   changeBootable: jest.fn(),
   operation: jest.fn(),
-  delete: jest.fn(),
 }));
 
 const GiB = 1024 * 1024 * 1024;
@@ -186,7 +194,7 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
       delete_on_termination: true,
     });
     expect(sent.server.block_device_mapping_v2[1].device_type).toBe('cdrom');
-    expect(globalVolumeStore.delete).not.toHaveBeenCalled();
+    expect(deleteCreatedVolume).not.toHaveBeenCalled();
   });
 
   it('keeps the form locked while the UEFI install disk is made', async () => {
@@ -203,14 +211,69 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
   });
 
   it('deletes the UEFI install disk when the instance is not created', async () => {
-    globalVolumeStore.create.mockResolvedValue({ volume: { id: 'vol-1' } });
+    const disk = { id: 'vol-1', name: 'vm-install-disk' };
+    globalVolumeStore.create.mockResolvedValue({ volume: disk });
     globalVolumeStore.waitForStatus.mockResolvedValue({});
-    globalVolumeStore.delete.mockResolvedValue({});
     const step = createStep();
     step.store.create.mockRejectedValue(new Error('quota'));
     const body = step.getSubmitData(formValues(iso, { firmware: 'uefi' }));
 
     await expect(step.createUefiInstallDisk(body)).rejects.toThrow('quota');
-    expect(globalVolumeStore.delete).toHaveBeenCalledWith({ id: 'vol-1' });
+    expect(deleteCreatedVolume).toHaveBeenCalledWith(disk);
+  });
+
+  it('deletes the UEFI install disk when it does not become available', async () => {
+    const disk = { id: 'vol-1', name: 'vm-install-disk' };
+    globalVolumeStore.create.mockResolvedValue({ volume: disk });
+    globalVolumeStore.waitForStatus.mockRejectedValue(new Error('timeout'));
+    const step = createStep();
+    const body = step.getSubmitData(formValues(iso, { firmware: 'uefi' }));
+
+    await expect(step.createUefiInstallDisk(body)).rejects.toThrow('timeout');
+    expect(step.store.create).not.toHaveBeenCalled();
+    expect(deleteCreatedVolume).toHaveBeenCalledWith(disk);
+  });
+});
+
+describe('StepCreate submit errors (cubecos#2294)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  // onOk does not return the submit promise; wait for its handlers.
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+  const submitFailingWith = async (err) => {
+    // onOk is an instance field: build an instance (the base is mocked).
+    const step = new StepCreate({});
+    step.state = { data: {} };
+    step.getSubmitData = () => ({ server: {} });
+    step.onSubmit = () => Promise.reject(err);
+    Object.defineProperty(step, 'errorText', { value: 'Unable to create' });
+    step.onOk();
+    await flush();
+  };
+
+  it('shows the message of an error that has no response', async () => {
+    await submitFailingWith(
+      new Error('Volume vol-1 did not become available.')
+    );
+    expect(Notify.error).toHaveBeenCalledWith(
+      'Unable to create',
+      'Volume vol-1 did not become available.'
+    );
+  });
+
+  it('still shows the API response of a failed request', async () => {
+    const data = { badRequest: { message: 'Invalid flavor' } };
+    await submitFailingWith({ response: { data } });
+    expect(Notify.errorWithDetail).toHaveBeenCalledWith(
+      data,
+      'Unable to create'
+    );
+  });
+
+  it('shows nothing for a submit the form stopped itself', async () => {
+    await submitFailingWith(undefined);
+    expect(Notify.error).not.toHaveBeenCalled();
+    expect(Notify.errorWithDetail).not.toHaveBeenCalled();
   });
 });

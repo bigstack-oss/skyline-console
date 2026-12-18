@@ -2924,6 +2924,8 @@
   "Volume Type Detail": "Volume Type Detail",
   "Volume Types": "Volume Types",
   "Volume {id} did not become {status}.": "Volume {id} did not become {status}.",
+  "Volume {id} could not be deleted.": "Volume {id} could not be deleted.",
+  "Volume {name} was not deleted. Delete it on the Volumes page.": "Volume {name} was not deleted. Delete it on the Volumes page.",
   "Volumes": "Volumes",
   "Wallis And Futuna Islands": "Wallis And Futuna Islands",
   "Warn": "Warn",

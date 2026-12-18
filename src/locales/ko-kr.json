@@ -2915,6 +2915,8 @@
   "Volume Type Detail": "볼륨 타입 세부 정보",
   "Volume Types": "볼륨 타입",
   "Volume {id} did not become {status}.": "볼륨 {id}이(가) {status} 상태가 되지 않았습니다.",
+  "Volume {id} could not be deleted.": "볼륨 {id}을(를) 삭제할 수 없습니다.",
+  "Volume {name} was not deleted. Delete it on the Volumes page.": "볼륨 {name}이(가) 삭제되지 않았습니다. 볼륨 페이지에서 삭제하세요.",
   "Volumes": "볼륨",
   "Wallis And Futuna Islands": "Wallis And Futuna Islands",
   "Warn": "",

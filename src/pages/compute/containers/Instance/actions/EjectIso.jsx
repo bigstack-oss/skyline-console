@@ -15,7 +15,6 @@
 import { inject, observer } from 'mobx-react';
 import client from 'client';
 import globalServerStore from 'stores/nova/instance';
-import globalVolumeStore from 'stores/cinder/volume';
 import globalRootStore from 'stores/root';
 import { InstanceVolumeStore } from 'stores/nova/instance-volume';
 import { ModalAction } from 'containers/Action';
@@ -26,6 +25,7 @@ import {
   isShutOff,
 } from 'resources/nova/instance';
 import { isIsoVolume } from 'resources/cinder/volume';
+import { deleteCreatedVolume } from './deleteCreatedVolume';
 
 // libvirt cannot detach a SATA CD-ROM from a running domain: nova accepts the
 // request, the domain keeps the disk, and the instance and its volume no
@@ -125,25 +125,29 @@ export class EjectIso extends ModalAction {
   onSubmit = (values) => this.ejectIsos(values);
 
   // A CD-ROM volume nova created for the instance goes with it: it is deleted
-  // once detached. One attached from elsewhere is only detached.
+  // once detached. One attached from elsewhere is only detached. Each ISO is
+  // ejected on its own: a failed detach is the action's error, and a volume
+  // that is detached but not deleted is reported by name.
   async ejectIsos(values) {
     const { id } = this.item;
     const { selectedRowKeys = [] } = values.volumes || {};
     const { volumeAttachments = [] } =
       await client.nova.servers.volumeAttachments.list(id);
     const owned = volumeAttachments
-      .filter(
-        (it) =>
-          selectedRowKeys.includes(it.volumeId) && it.delete_on_termination
-      )
+      .filter((it) => it.delete_on_termination)
       .map((it) => it.volumeId);
-    await this.store.detachVolume({ id, volumes: selectedRowKeys });
-    await Promise.all(
-      owned.map(async (volumeId) => {
-        await globalVolumeStore.waitForStatus(volumeId, 'available');
-        await globalVolumeStore.delete({ id: volumeId });
-      })
-    );
+    const ejectOne = async (volumeId) => {
+      await this.store.detachVolume({ id, volumes: [volumeId] });
+      if (owned.includes(volumeId)) {
+        const volume = this.isoVolumes.find((it) => it.id === volumeId);
+        await deleteCreatedVolume({ id: volumeId, name: volume?.name });
+      }
+    };
+    const results = await Promise.allSettled(selectedRowKeys.map(ejectOne));
+    const failed = results.find((it) => it.status === 'rejected');
+    if (failed) {
+      throw failed.reason;
+    }
   }
 }
 

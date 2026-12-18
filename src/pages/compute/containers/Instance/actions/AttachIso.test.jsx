@@ -1,6 +1,7 @@
 import globalVolumeStore from 'stores/cinder/volume';
 import globalServerStore from 'stores/nova/instance';
 import { AttachIso } from './AttachIso';
+import { deleteCreatedVolume } from './deleteCreatedVolume';
 
 // The Action base pulls in webpack-only imports (loader syntax, images) that
 // jest cannot load. The mount logic below needs none of them.
@@ -12,7 +13,6 @@ jest.mock('stores/cinder/volume', () => ({
   create: jest.fn(),
   waitForStatus: jest.fn(),
   operation: jest.fn(),
-  delete: jest.fn(),
 }));
 jest.mock('stores/glance/image', () => ({
   ImageStore: function ImageStore() {},
@@ -24,6 +24,7 @@ jest.mock('resources/nova/instance', () => ({
   isNotLocked: (it) => !it.locked,
   isShutOff: (it) => it.status === 'shutoff',
 }));
+jest.mock('./deleteCreatedVolume', () => ({ deleteCreatedVolume: jest.fn() }));
 jest.mock('resources/glance/image', () => ({ canMountIso: () => true }));
 
 const GiB = 1024 * 1024 * 1024;
@@ -46,7 +47,7 @@ describe('AttachIso (cubecos#2294)', () => {
     globalVolumeStore.create.mockResolvedValue({ volume: { id: 'vol-1' } });
     globalVolumeStore.waitForStatus.mockResolvedValue({});
     globalVolumeStore.operation.mockResolvedValue({});
-    globalVolumeStore.delete.mockResolvedValue({});
+    deleteCreatedVolume.mockResolvedValue(true);
   });
 
   it('is not offered on a bare metal instance', async () => {
@@ -89,12 +90,19 @@ describe('AttachIso (cubecos#2294)', () => {
         },
       },
     });
-    expect(globalVolumeStore.delete).not.toHaveBeenCalled();
+    expect(deleteCreatedVolume).not.toHaveBeenCalled();
   });
 
   it('deletes the volume when nova refuses the attach', async () => {
     globalServerStore.attachVolume.mockRejectedValue(new Error('409'));
     await expect(submit(createAction())).rejects.toThrow('409');
-    expect(globalVolumeStore.delete).toHaveBeenCalledWith({ id: 'vol-1' });
+    expect(deleteCreatedVolume).toHaveBeenCalledWith({ id: 'vol-1' });
+  });
+
+  it('deletes the volume when it is not ready in time, and reports the timeout', async () => {
+    globalVolumeStore.waitForStatus.mockRejectedValue(new Error('timeout'));
+    await expect(submit(createAction())).rejects.toThrow('timeout');
+    expect(globalServerStore.attachVolume).not.toHaveBeenCalled();
+    expect(deleteCreatedVolume).toHaveBeenCalledWith({ id: 'vol-1' });
   });
 });

@@ -25,6 +25,7 @@ import {
   isShutOff,
 } from 'resources/nova/instance';
 import { canMountIso } from 'resources/glance/image';
+import { deleteCreatedVolume } from './deleteCreatedVolume';
 
 // Mounting an ISO makes a read-only volume from it and attaches that as a
 // CD-ROM. A CD-ROM goes on the SATA bus, which libvirt cannot hot-plug, so
@@ -144,7 +145,9 @@ export class AttachIso extends ModalAction {
         },
       });
     } catch (e) {
-      await globalVolumeStore.delete({ id: volume.id }).catch(() => {});
+      // Not awaited: the volume may still be downloading the ISO, and the
+      // user sees why the mount failed while it is deleted.
+      deleteCreatedVolume(volume);
       throw e;
     }
   }
