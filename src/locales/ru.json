@@ -2556,6 +2556,8 @@
   "TCP Connections": "TCP-соединения",
   "The following volumes can not change type and need to be deselected: {names}": "Следующие диски не могут изменить тип, снимите с них выделение: {names}",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "Правила не применяются: их аудит watcher в состоянии {state}. Сохранение любого правила запустит его снова.",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "Правила ниже не сохранены: watcher не создал их аудит. Сохранение любого правила повторит попытку.",
+  "The rule {name} no longer exists": "Правило {name} больше не существует",
   "This instance has no recorded hotplug ceiling yet": "У этого инстанса ещё нет записанного предела горячего подключения",
   "This instance opts out of live resize": "Для этого инстанса живое изменение размера отключено",
   "TLS Disabled": "TLS отключен",

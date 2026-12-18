@@ -48,7 +48,18 @@ export class PlacementRule extends Base {
   }
 
   renderHeader() {
-    const { auditState } = this.store;
+    const { auditState, unsavedRules } = this.store;
+    if (unsavedRules && !auditState) {
+      return (
+        <Alert
+          type="error"
+          showIcon
+          message={t(
+            'The rules below are not saved: watcher did not create their audit. Saving any rule tries again.'
+          )}
+        />
+      );
+    }
     if (!stoppedAuditStates.includes(auditState)) {
       return null;
     }

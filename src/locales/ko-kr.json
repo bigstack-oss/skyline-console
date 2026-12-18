@@ -2555,6 +2555,8 @@
   "TCP Connections": "",
   "The following volumes can not change type and need to be deselected: {names}": "다음 볼륨은 유형을 변경할 수 없으므로 선택을 해제하세요: {names}",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "규칙이 적용되고 있지 않습니다. 해당 watcher audit 상태가 {state}입니다. 아무 규칙이나 저장하면 다시 시작됩니다.",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "아래 규칙은 저장되지 않았습니다. watcher가 해당 audit을 만들지 못했습니다. 아무 규칙이나 저장하면 다시 시도합니다.",
+  "The rule {name} no longer exists": "규칙 {name}이(가) 더 이상 존재하지 않습니다",
   "This instance has no recorded hotplug ceiling yet": "이 인스턴스에는 아직 기록된 핫플러그 상한이 없습니다",
   "This instance opts out of live resize": "이 인스턴스는 라이브 크기 조정을 사용하지 않습니다",
   "TLS Disabled": "",

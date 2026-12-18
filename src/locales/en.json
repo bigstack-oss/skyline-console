@@ -2564,6 +2564,8 @@
   "TCP Connections": "TCP Connections",
   "The following volumes can not change type and need to be deselected: {names}": "The following volumes can not change type and need to be deselected: {names}",
   "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.": "The rules are not being applied: their watcher audit is {state}. Saving any rule starts it again.",
+  "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.": "The rules below are not saved: watcher did not create their audit. Saving any rule tries again.",
+  "The rule {name} no longer exists": "The rule {name} no longer exists",
   "This instance has no recorded hotplug ceiling yet": "This instance has no recorded hotplug ceiling yet",
   "This instance opts out of live resize": "This instance opts out of live resize",
   "TLS Disabled": "TLS Disabled",

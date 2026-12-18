@@ -25,10 +25,19 @@ import {
   getRuleStatus,
 } from 'resources/watcher/placement-rule';
 
+// The VMs of a rule; a rule written by hand may not hold a list.
+const ruleInstances = (rule) =>
+  Array.isArray(rule.instances) ? [...new Set(rule.instances)] : [];
+
 export class PlacementRuleStore extends Base {
   // state of the audit the rules live in, null when there is none
   @observable
   auditState = null;
+
+  // rules whose audit could not be created again after the stopped one was
+  // deleted: they are only here until a save creates the audit
+  @observable
+  unsavedRules = null;
 
   get client() {
     return client.watcher.audits;
@@ -42,8 +51,16 @@ export class PlacementRuleStore extends Base {
   async requestListAll() {
     const audit = await this.fetchAudit();
     this.auditState = audit ? audit.state : null;
-    const { rules = [] } = (audit && audit.parameters) || {};
+    const rules = this.storedRules(audit);
     return rules.map((rule) => ({ ...rule, id: rule.name }));
+  }
+
+  storedRules(audit) {
+    if (!audit && this.unsavedRules) {
+      return this.unsavedRules;
+    }
+    const { rules = [] } = (audit && audit.parameters) || {};
+    return Array.isArray(rules) ? rules : [];
   }
 
   async fetchServers(ids) {
@@ -67,25 +84,21 @@ export class PlacementRuleStore extends Base {
   }
 
   async listDidFetch(items) {
-    const ids = [...new Set(items.flatMap((it) => it.instances || []))];
+    const ids = [...new Set(items.flatMap(ruleInstances))];
     const byId = await this.fetchServers(ids);
     return items.map((rule) => {
-      const members = (rule.instances || [])
+      const members = ruleInstances(rule)
         .filter((id) => byId[id])
         .map((id) => ({
           id,
           name: byId[id].name,
           host: byId[id]['OS-EXT-SRV-ATTR:host'],
         }));
+      const hosts = members.map((it) => it.host);
       return {
         ...rule,
         members,
-        status: members.some((it) => !it.host)
-          ? 'unknown'
-          : getRuleStatus(
-              rule,
-              members.map((it) => it.host)
-            ),
+        status: getRuleStatus(rule, hosts),
       };
     });
   }
@@ -96,7 +109,7 @@ export class PlacementRuleStore extends Base {
   async saveRules(change) {
     const audit = await this.fetchAudit();
     const parameters = (audit && audit.parameters) || {};
-    const rules = change(parameters.rules || []);
+    const rules = change(this.storedRules(audit));
     if (audit && !stoppedAuditStates.includes(audit.state)) {
       return this.client.patch(audit.uuid, [
         { op: 'replace', path: '/parameters', value: { ...parameters, rules } },
@@ -105,7 +118,14 @@ export class PlacementRuleStore extends Base {
     if (audit) {
       await this.client.delete(audit.uuid);
     }
-    return this.client.create({
+    return this.createAudit(rules);
+  }
+
+  // The rules live only in the audit. Once a stopped one is deleted, a
+  // failed create would lose them: it is tried twice, and then the rules
+  // are kept here for the page to show and for the next save.
+  async createAudit(rules) {
+    const body = {
       name: PLACEMENT_AUDIT_NAME,
       audit_type: 'CONTINUOUS',
       interval: PLACEMENT_INTERVAL,
@@ -113,7 +133,20 @@ export class PlacementRuleStore extends Base {
       goal: PLACEMENT_GOAL,
       strategy: PLACEMENT_STRATEGY,
       parameters: { rules },
-    });
+    };
+    let result;
+    try {
+      result = await this.client.create(body);
+    } catch (e) {
+      try {
+        result = await this.client.create(body);
+      } catch (err) {
+        this.unsavedRules = rules;
+        throw err;
+      }
+    }
+    this.unsavedRules = null;
+    return result;
   }
 
   @action
@@ -131,9 +164,12 @@ export class PlacementRuleStore extends Base {
   @action
   updateRule(name, rule) {
     return this.submitting(
-      this.saveRules((rules) =>
-        rules.map((it) => (it.name === name ? rule : it))
-      )
+      this.saveRules((rules) => {
+        if (!rules.some((it) => it.name === name)) {
+          throw new Error(t('The rule {name} no longer exists', { name }));
+        }
+        return rules.map((it) => (it.name === name ? rule : it));
+      })
     );
   }
 
