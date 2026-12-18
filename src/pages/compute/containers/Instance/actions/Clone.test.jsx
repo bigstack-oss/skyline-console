@@ -189,4 +189,18 @@ describe('Clone (cubecos#2316)', () => {
       'Network Error'
     );
   });
+
+  it('stops following a clone that does not end, and says so', async () => {
+    cloneApi.getClone.mockResolvedValue({ state: 'processing' });
+
+    const task = await watchClone('task-1', 'web-clone', noWait);
+
+    expect(task).toBeNull();
+    // Every 3 seconds for 2 hours.
+    expect(cloneApi.getClone).toHaveBeenCalledTimes(2400);
+    expect(Notify.error).toHaveBeenCalledWith(
+      'Unable to follow the clone {name}.',
+      'It has not finished in {hours} hours. Check the instance list.'
+    );
+  });
 });

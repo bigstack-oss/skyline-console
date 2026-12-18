@@ -2756,6 +2756,7 @@
   "Unable to create volume: insufficient quota to create resources.": "Unable to create volume: insufficient quota to create resources.",
   "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.": "Unable to delete router \"{ name }\". External gateway is opened, please clear external gateway first.",
   "Unable to follow the clone {name}.": "Unable to follow the clone {name}.",
+  "It has not finished in {hours} hours. Check the instance list.": "It has not finished in {hours} hours. Check the instance list.",
   "Unable to get {name} detail.": "Unable to get {name} detail.",
   "Unable to get {name}.": "Unable to get {name}.",
   "Unable to get {title}, please go back to ": "Unable to get {title}, please go back to ",
