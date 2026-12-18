@@ -37,6 +37,7 @@ export const endpointVersionMap = {
   magnum: 'v1',
   designate: 'v2',
   masakari: 'v1',
+  watcher: 'v1',
 };
 
 export const endpointsDefault = {
@@ -79,6 +80,7 @@ export const zunBase = () => getOpenstackEndpoint('zun');
 export const magnumBase = () => getOpenstackEndpoint('magnum');
 export const designateBase = () => getOpenstackEndpoint('designate');
 export const masakariBase = () => getOpenstackEndpoint('masakari');
+export const watcherBase = () => getOpenstackEndpoint('watcher');
 
 export const ironicOriginEndpoint = () => getOriginEndpoint('ironic');
 export const vpnEndpoint = () => getOriginEndpoint('neutron_vpn');
@@ -90,6 +92,7 @@ export const cinderEndpoint = () => getOriginEndpoint('cinder');
 export const manilaEndpoint = () => getOriginEndpoint('manilav2');
 export const zunEndpoint = () => getOriginEndpoint('zun');
 export const masakariEndpoint = () => getOriginEndpoint('masakari');
+export const watcherEndpoint = () => getOriginEndpoint('watcher');
 export const firewallEndpoint = () => getOriginEndpoint('neutron_firewall');
 
 export const apiVersionMaps = {
@@ -124,6 +127,11 @@ export const apiVersionMaps = {
   masakari: {
     key: 'OpenStack-API-Version',
     value: 'instance-ha 1.1',
+  },
+  // watcher answers XML to axios' default "application/json, text/plain, */*"
+  watcher: {
+    key: 'Accept',
+    value: 'application/json',
   },
 };
 
