@@ -170,9 +170,10 @@ export class ContainerObject extends Base {
 
   updateFetchParams = (params) => {
     const { folder } = this.params;
+    const prefix = this.getRequestFolder(folder);
     return {
       ...params,
-      folder: this.getRequestFolder(folder),
+      prefix,
     };
   };
 
@@ -297,7 +298,7 @@ export class ContainerObject extends Base {
     });
     return (
       <div className={styles['link-header']}>
-        <span className={styles['link-title']}>{t('Current Path: ')}</span>
+        <span className={styles['link-title']}>{t('Current Path:')}</span>{' '}
         {itemLinks}
       </div>
     );

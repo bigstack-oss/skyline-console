@@ -7,6 +7,9 @@ import coreosIcon from 'asset/image/coreos.svg';
 import archIcon from 'asset/image/arch.svg';
 import freebsdIcon from 'asset/image/freebsd.svg';
 import rockyIcon from 'asset/image/rocky.svg';
+import almalinuxIcon from 'asset/image/almalinux.svg';
+import redhatIcon from 'asset/image/redhat.svg';
+import oraclelinuxIcon from 'asset/image/oraclelinux.svg';
 import othersIcon from 'asset/image/others.svg';
 
 export const osTitleMap = {
@@ -19,6 +22,9 @@ export const osTitleMap = {
   arch: 'Arch',
   freebsd: 'FreeBSD',
   rocky: 'Rocky',
+  almalinux: 'AlmaLinux',
+  rhel: 'Red Hat',
+  oraclelinux: 'Oracle Linux',
   // The following two are for compatibility
   other: 'Others',
   others: 'Others',
@@ -34,6 +40,9 @@ const osIconMap = {
   arch: archIcon,
   freebsd: freebsdIcon,
   rocky: rockyIcon,
+  almalinux: almalinuxIcon,
+  rhel: redhatIcon,
+  oraclelinux: oraclelinuxIcon,
 };
 
 /**

@@ -78,6 +78,11 @@ export const getSelfColumns = (self) => [
     isHideable: true,
   },
   {
+    title: t('Description'),
+    dataIndex: 'description',
+    isHideable: true,
+  },
+  {
     title: t('Remote IP Prefix'),
     dataIndex: 'remote_ip_prefix',
     render: (value, record) =>
@@ -85,7 +90,7 @@ export const getSelfColumns = (self) => [
     isHideable: true,
   },
   {
-    title: t('Remote Group Id'),
+    title: t('Remote Group ID'),
     dataIndex: 'remote_group_id',
     isHideable: true,
     render: (value) => {
@@ -121,11 +126,11 @@ export const filterParams = [
     name: 'ethertype',
     options: [
       {
-        label: 'IPv4',
+        label: t('IPv4'),
         key: 'IPv4',
       },
       {
-        label: 'IPv6',
+        label: t('IPv6'),
         key: 'IPv6',
       },
     ],
@@ -134,7 +139,7 @@ export const filterParams = [
 
 export const mapperRule = (data) => {
   let icmpTypeCode = '';
-  let port_range = 'Any';
+  let port_range = t('Any');
   const {
     ethertype,
     protocol,

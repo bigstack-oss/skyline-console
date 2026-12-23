@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
 import { Button, Form, InputNumber, Skeleton } from 'antd';
 import { SettingOutlined } from '@ant-design/icons';
 import SearchSvgIcon from 'asset/cube/monochrome/search.svg';
@@ -6,44 +7,23 @@ import CubeIconButton from 'components/cube/CubeButton/CubeIconButton';
 import globalInstanceLogStore from 'src/stores/nova/instance';
 import styles from './index.less';
 
-export default function Log(props) {
+export default function Log({ detail }) {
   const [logs, setLogs] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    getLogs(35);
-  }, []);
   const getLogs = async (tailSize) => {
     setLoading(true);
-    const data = await globalInstanceLogStore.fetchLogs(
-      props.detail.id,
-      tailSize
-    );
+    const data = await globalInstanceLogStore.fetchLogs(detail.id, tailSize);
     setLogs(data.output);
     setLoading(false);
   };
 
+  useEffect(() => {
+    getLogs(35);
+  }, [detail.id]);
+
   function onFinish(value) {
     getLogs(value.number);
-  }
-
-  async function viewFullLog() {
-    setLoading(true);
-    const data = await globalInstanceLogStore.fetchLogs(props.detail.id, null);
-    const newWindow = window.open('console', '_blank');
-    const title = t('Console Log');
-    const htmlContent = `
-      <html>
-        <head>
-          <title>${title}</title>
-        </head>
-        <body>
-          <pre>${data.output}</pre>
-        </body>
-      </html>`;
-    newWindow.document.write(htmlContent);
-    newWindow.document.close();
-    setLoading(false);
   }
 
   return (
@@ -68,9 +48,13 @@ export default function Log(props) {
             icon={SearchSvgIcon}
             htmlType="submit"
           />
-          <Button type="primary" onClick={viewFullLog}>
-            {t('View Full Log')}
-          </Button>
+          <a
+            href={`/instances/${detail.id}/logs`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button type="primary">{t('View Full Log')}</Button>
+          </a>
         </Form>
       </div>
 
@@ -86,3 +70,9 @@ export default function Log(props) {
     </div>
   );
 }
+
+Log.propTypes = {
+  detail: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+  }).isRequired,
+};

@@ -15,14 +15,14 @@ instructions for creating a network and a router. For detailed
 information about managing networks, refer to the `OpenStack Networking Guide
 <https://docs.openstack.org/neutron/latest/admin/>`__.
 
-create a network
+Create a network
 ----------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Network` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Network` tab and
    click :guilabel:`Networks` category.
 
 #. Click :guilabel:`Create Network`.
@@ -33,10 +33,10 @@ create a network
 
    :guilabel:`Description`: A human-readable description for the resource.
 
-   :guilabel:`Shared`: Share the network with other projects. Non admin users
-   are not allowed to set shared option.
+   :guilabel:`Shared Network`: Share the network with other projects.
+   Non admin users are not allowed to set shared option.
 
-   :guilabel:`Available Zone`: Select a availability zone for the network.
+   :guilabel:`Availability Zone`: Select a availability zone for the network.
 
    :guilabel:`Port Security Enabled`: Select the port security status of the network.
 
@@ -69,14 +69,14 @@ create a network
 
    The dashboard shows the network on the :guilabel:`Networks` tab.
 
-create a router
-----------------
+Create a router
+---------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Network` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Network` tab and
    click :guilabel:`Routers` category.
 
 #. Click :guilabel:`Create Router`.
@@ -85,7 +85,7 @@ create a router
 
    :guilabel:`Name`: Specify a name to identify the router.
 
-   :guilabel:`Open External Gateway`: Select this check box to specify external gateway.
+   :guilabel:`External Gateway`: Select this check box to specify external gateway.
 
    :guilabel:`External Gateway`: Specify external gateway for the router.
 
@@ -106,25 +106,25 @@ create a router
 You have successfully created the router. You can view the new topology
 from the :guilabel:`Topology` tab.
 
-create a port
---------------
+Create a port
+-------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Network` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Network` tab and
    click :guilabel:`Ports` category.
 
-#. Click :guilabel:`Create Virtual Adapter`.
+#. Click :guilabel:`Create Port`.
 
-#. In the :guilabel:`Create Virtual Adapter` dialog box, specify the following values.
+#. In the :guilabel:`Create Port` dialog box, specify the following values.
 
-   :guilabel:`Name`: Specify name to identify the port.
+   :guilabel:`Port Name`: Specify name to identify the port.
 
-   :guilabel:`Owned Network`: Select a network attached to the port.
+   :guilabel:`Network`: Select a network attached to the port.
 
-   :guilabel:`Owned Subnet`: Select a subnet attached to the port.
+   :guilabel:`Subnet`: Select a subnet attached to the port.
 
    If you specify both a subnet ID and an IP address, OpenStack tries to
    allocate the IP address on that subnet to the port.
@@ -140,14 +140,14 @@ create a port
 
    The new port is now displayed in the :guilabel:`Ports` list.
 
-create a fip
--------------
+Create a fip
+------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Network` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Network` tab and
    click :guilabel:`Floating IPs` category.
 
 #. Click :guilabel:`Allocate IP`.
@@ -167,14 +167,14 @@ create a fip
 
    The dashboard shows the floating ip on the :guilabel:`Floating IPs` tab.
 
-create a security group
-------------------------
+Create a security group
+-----------------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Network` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Network` tab and
    click :guilabel:`Security Groups` category.
 
 #. Click :guilabel:`Create Security Group`.

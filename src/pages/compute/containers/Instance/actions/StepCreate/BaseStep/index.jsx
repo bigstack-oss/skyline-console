@@ -92,12 +92,20 @@ export class BaseStep extends Base {
   }
 
   get availableZones() {
-    return (globalAvailabilityZoneStore.list.data || [])
+    const zones = (globalAvailabilityZoneStore.list.data || [])
       .filter((it) => it.zoneState.available)
       .map((it) => ({
         value: it.zoneName,
         label: it.zoneName,
       }));
+
+    return [
+      {
+        value: null,
+        label: t('Any Availability Zone'),
+      },
+      ...zones,
+    ];
   }
 
   get images() {
@@ -116,7 +124,7 @@ export class BaseStep extends Base {
       if (imageTab) {
         return getImageOS(it) === imageTab;
       }
-      return it;
+      return true;
     });
     return images.map((it) => ({
       ...it,
@@ -279,7 +287,12 @@ export class BaseStep extends Base {
   };
 
   get systemTabs() {
-    return getImageSystemTabs();
+    const data = this.imageStore.list.data || [];
+    const availableImages = data.filter((it) => canImageCreateInstance(it));
+    const tabs = getImageSystemTabs() || [];
+    return tabs.filter((tab) =>
+      availableImages.some((img) => getImageOS(img) === tab.value)
+    );
   }
 
   checkSystemDisk = (rule, value) => {
@@ -604,12 +617,12 @@ export class BaseStep extends Base {
         valueMap: imageFormats,
       },
       {
-        title: t('Min System Disk'),
+        title: t('Min. System Disk'),
         dataIndex: 'min_disk',
         unit: 'GiB',
       },
       {
-        title: t('Min Memory'),
+        title: t('Min. Memory'),
         dataIndex: 'min_ram',
         render: (text) => `${text / 1024}GiB`,
       },
@@ -762,7 +775,7 @@ export class BaseStep extends Base {
       },
       {
         name: 'availableZone',
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         type: 'select',
         placeholder: t('Please select'),
         isWrappedValue: true,
@@ -777,7 +790,7 @@ export class BaseStep extends Base {
       },
       {
         name: 'flavor',
-        label: t('Specification'),
+        label: t('Flavor'),
         type: 'select-table',
         component: this.getFlavorComponent(),
         required: true,
@@ -823,10 +836,11 @@ export class BaseStep extends Base {
         columns: this.imageColumns,
         tabs: this.systemTabs,
         defaultTabValue:
-          this.locationParams.os_distro || this.systemTabs[0].value,
+          this.locationParams.os_distro || this.systemTabs[0]?.value,
         selectedLabel: t('Image'),
         onTabChange: this.onImageTabChange,
         onChange: this.onImageChange,
+        validateTrigger: [],
       },
       {
         name: 'instanceSnapshot',

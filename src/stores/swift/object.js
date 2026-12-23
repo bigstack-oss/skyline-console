@@ -15,6 +15,8 @@
 import { action, observable } from 'mobx';
 import client from 'client';
 import { getArrayBuffer } from 'utils/file';
+import { swiftEndpoint } from 'client/client/constants';
+import globalRootStore from 'stores/root';
 import Base from '../base';
 
 export class ObjectStore extends Base {
@@ -53,13 +55,14 @@ export class ObjectStore extends Base {
   }
 
   async listFetchByClient(params, originParams) {
-    const { folder, container } = originParams;
+    const { folder, container, prefix } = originParams;
     const { path } = params;
     const result = await this.client.list(container, params);
     this.container = {
       name: container,
-      folder,
+      folder: folder ? decodeURIComponent(folder) : folder,
       path,
+      prefix,
       hasCopy: this.copiedFiles.length > 0,
     };
     return result;
@@ -67,16 +70,23 @@ export class ObjectStore extends Base {
 
   get paramsFunc() {
     return (params) => {
-      const { current, container, folder, search = '', path, ...rest } = params;
-      const realPath = path || (folder || search ? `${folder}${search}` : '');
+      const {
+        current,
+        container,
+        folder,
+        search = '',
+        prefix,
+        ...rest
+      } = params;
+      const realPath = prefix || (folder || search ? `${folder}${search}` : '');
       const newParams = {
         format: 'json',
+        delimiter: '/',
         ...rest,
       };
+
       if (realPath) {
-        newParams.path = realPath;
-      } else {
-        newParams.delimiter = '/';
+        newParams.prefix = realPath;
       }
       return newParams;
     };
@@ -85,6 +95,7 @@ export class ObjectStore extends Base {
   getShortName = (item, folder) => {
     const { name, subdir } = item;
     const lName = subdir || name;
+    folder = decodeURIComponent(folder);
     return lName.substring((folder || '').length) || lName;
   };
 
@@ -98,7 +109,21 @@ export class ObjectStore extends Base {
     if (items.length === 0) {
       return items;
     }
-    return this.updateData(items);
+    const { name: containerName } = this.container || {};
+    let isPublic = false;
+
+    if (containerName) {
+      try {
+        const { headers = {} } = await this.containerClient.showMetadata(
+          containerName
+        );
+        isPublic = !!headers['x-container-read'];
+      } catch (e) {
+        isPublic = false;
+      }
+    }
+
+    return this.updateData(items, isPublic);
   }
 
   async detailFetchByClient(resourceParams) {
@@ -118,21 +143,68 @@ export class ObjectStore extends Base {
     return data;
   }
 
+  getPublicUrl = (container, objectPath) => {
+    let swiftPublicEndpoint = swiftEndpoint();
+    if (!swiftPublicEndpoint) {
+      return null;
+    }
+
+    if (swiftPublicEndpoint.startsWith('/')) {
+      swiftPublicEndpoint = `${window.location.origin}${swiftPublicEndpoint}`;
+    }
+
+    const projectId =
+      this.containerClient?.project ||
+      globalRootStore?.user?.project?.id ||
+      globalRootStore?.projectId;
+    if (!projectId) {
+      return null;
+    }
+
+    const cleanEndpoint = swiftPublicEndpoint.replace(/\/$/, '');
+    const baseUrl = cleanEndpoint.includes('/v1')
+      ? cleanEndpoint
+      : `${cleanEndpoint}/v1`;
+
+    const encodedPath = objectPath
+      .split('/')
+      .map((segment) => encodeURIComponent(segment))
+      .join('/');
+
+    return `${baseUrl}/AUTH_${projectId}/${container}/${encodedPath}`;
+  };
+
   @action
-  updateData = (items) => {
-    const { name, path, folder, hasCopy } = this.container || {};
-    return items.map((it) => {
-      return {
-        ...it,
-        container: name,
-        path,
-        folder,
-        type: this.getItemType(it),
-        hasCopy,
-        shortName: this.getShortName(it, folder),
-        name: it.subdir || it.name,
-      };
-    });
+  updateData = (items, isPublic = false) => {
+    const { name, path, folder, prefix, hasCopy } = this.container || {};
+    return items
+      .filter((it) => {
+        if (!prefix) return true;
+        const { name: itemName, subdir } = it;
+        const fullItemName = subdir || itemName;
+        return fullItemName !== prefix && itemName !== prefix;
+      })
+      .map((it) => {
+        const itemType = this.getItemType(it);
+        const itemName = it.subdir || it.name;
+        const publicUrl =
+          isPublic && itemType === 'file' && name
+            ? this.getPublicUrl(name, itemName)
+            : null;
+
+        return {
+          ...it,
+          container: name,
+          path,
+          folder,
+          type: itemType,
+          hasCopy,
+          shortName: this.getShortName(it, prefix),
+          name: itemName,
+          isPublic,
+          publicUrl,
+        };
+      });
   };
 
   @action

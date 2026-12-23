@@ -51,6 +51,8 @@ export default class BaseList extends React.Component {
 
     this.options = options;
 
+    this.tableRef = React.createRef();
+
     this.state = {
       filters: {},
       timeFilter: {},
@@ -595,6 +597,11 @@ export default class BaseList extends React.Component {
     this.stopRefreshAuto();
   };
 
+  onStopRefreshAutoWhenError = () => {
+    // When an api error occurs, stop the auto refresh
+    this.tableRef.current?.wrappedInstance?.stopRefreshAuto();
+  };
+
   onClickAction = () => {
     this.inAction = true;
     this.autoRefreshCount = 0;
@@ -686,7 +693,7 @@ export default class BaseList extends React.Component {
         message: t("You don't have access to get {name}.", {
           name: this.name.toLowerCase(),
         }),
-        status: 401,
+        status: 403,
       };
       Notify.errorWithDetail(
         error,
@@ -694,6 +701,7 @@ export default class BaseList extends React.Component {
       );
       this.list.isLoading = false;
       this.list.silent = false;
+      this.onStopRefreshAutoWhenError();
       return;
     }
     this.getData(params);
@@ -716,12 +724,23 @@ export default class BaseList extends React.Component {
     return [];
   }
 
+  // Trim string values in filters before sending to backend or applying locally
+  trimFilters = (filters = {}) => {
+    const trimmed = {};
+    Object.keys(filters).forEach((key) => {
+      const value = filters[key];
+      trimmed[key] = typeof value === 'string' ? value.trim() : value;
+    });
+    return trimmed;
+  };
+
   fetchListWithTry = async (func) => {
     try {
       func && (await func());
     } catch (e) {
       // eslint-disable-next-line no-console
       console.log('fetch list error', e);
+      this.onStopRefreshAutoWhenError();
       const { message = '', data, status } = (e || {}).response || e || {};
       if (status === 401) {
         const title = t('The session has expired, please log in again.');
@@ -1073,9 +1092,10 @@ export default class BaseList extends React.Component {
   };
 
   handleFilterChange = (filters, timeFilter) => {
-    const { page, limit, sortKey, sortOrder, ...rest } = filters;
+    const safeFilters = this.trimFilters(filters || {});
+    const { page, limit, sortKey, sortOrder, ...rest } = safeFilters;
     if (this.isFilterByBackend) {
-      this.list.filters = filters;
+      this.list.filters = safeFilters;
       // this.list.timeFilter = timeFilter;
       this.setState(
         {
@@ -1083,7 +1103,7 @@ export default class BaseList extends React.Component {
           timeFilter,
         },
         () => {
-          this.handleFetch(filters, true);
+          this.handleFetch(safeFilters, true);
         }
       );
       // this.routing.query(filters, true);
@@ -1186,7 +1206,7 @@ export default class BaseList extends React.Component {
   renderTable() {
     try {
       const props = this.getBaseTableProps();
-      return <BaseTable {...props} />;
+      return <BaseTable ref={this.tableRef} {...props} />;
     } catch (e) {
       // eslint-disable-next-line no-console
       console.log(e);

@@ -129,7 +129,7 @@ export class ManageSecurityGroup extends ModalAction {
       },
       {
         name: 'port',
-        label: t('Virtual Adapter'),
+        label: t('Port'),
         type: 'select-table',
         required: true,
         data: this.ports,
@@ -139,7 +139,7 @@ export class ManageSecurityGroup extends ModalAction {
         disabledFunc: (record) => !record.port_security_enabled,
         filterParams: [
           {
-            label: t('Owned Network'),
+            label: t('Network'),
             name: 'network_name',
           },
         ],
@@ -149,21 +149,21 @@ export class ManageSecurityGroup extends ModalAction {
             dataIndex: 'id',
           },
           {
-            title: t('Owned Network'),
+            title: t('Network'),
             dataIndex: 'network_name',
           },
           {
-            title: t('IPv4 Address'),
+            title: t('IPv4'),
             dataIndex: 'ipv4',
             render: (value) => value.map((it) => <div key={it}>{it}</div>),
           },
           {
-            title: t('IPv6 Address'),
+            title: t('IPv6'),
             dataIndex: 'ipv6',
             render: (value) => value.map((it) => <div key={it}>{it}</div>),
           },
           {
-            title: t('Mac Address'),
+            title: t('MAC Address'),
             dataIndex: 'mac_address',
             isHideable: true,
           },

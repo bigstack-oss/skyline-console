@@ -64,11 +64,11 @@ export class CreateNetwork extends ModalAction {
 
   static get modalSize() {
     const { pathname } = window.location;
-    return isAdminPage(pathname) ? 'large' : 'small';
+    return isAdminPage(pathname) ? 'large' : 'middle';
   }
 
   getModalSize() {
-    return this.isAdminPage ? 'large' : 'small';
+    return this.isAdminPage ? 'large' : 'middle';
   }
 
   init() {
@@ -159,7 +159,7 @@ export class CreateNetwork extends ModalAction {
   get defaultValue() {
     const values = {
       enable_dhcp: true,
-      provider_network_type: 'vxlan',
+      provider_network_type: 'geneve',
       ip_version: 'ipv4',
       disable_gateway: false,
       more: false,
@@ -286,8 +286,12 @@ export class CreateNetwork extends ModalAction {
   static allowed = () => Promise.resolve(true);
 
   get SegIDTips() {
-    const { provider_network_type = 'vxlan' } = this.state;
+    const { provider_network_type = 'geneve' } = this.state;
     switch (provider_network_type) {
+      case 'geneve':
+        return t(
+          'For GENEVE networks, valid segmentation IDs are 1 to 16777215'
+        );
       case 'vxlan':
         return t(
           'For VXLAN networks, valid segmentation IDs are 1 to 16777215'
@@ -300,14 +304,16 @@ export class CreateNetwork extends ModalAction {
         );
       default:
         return t(
-          'For VXLAN networks, valid segmentation IDs are 1 to 16777215'
+          'For GENEVE networks, valid segmentation IDs (VNIs) are 1 to 16777215'
         );
     }
   }
 
   get SegMax() {
-    const { provider_network_type = 'vxlan' } = this.state;
+    const { provider_network_type = 'geneve' } = this.state;
     switch (provider_network_type) {
+      case 'geneve':
+        return 16777215;
       case 'vxlan':
         return 16777215;
       case 'vlan':
@@ -399,7 +405,7 @@ export class CreateNetwork extends ModalAction {
       },
       {
         name: 'availableZone',
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         type: 'select',
         placeholder: t('Please select'),
         options: this.availableZones,
@@ -420,13 +426,13 @@ export class CreateNetwork extends ModalAction {
       },
       {
         name: 'shared',
-        label: t('Shared'),
+        label: t('Shared Network'),
         type: 'check',
         hidden: !this.isSystemAdmin,
       },
       {
         name: 'port_security_enabled',
-        label: t('Port Security Enabled'),
+        label: t('Port Security'),
         type: 'switch',
         required: true,
       },
@@ -466,10 +472,11 @@ export class CreateNetwork extends ModalAction {
         hidden: !this.isAdminPage,
         required: this.isAdminPage,
         options: [
-          { label: 'vxlan', value: 'vxlan' },
-          { label: 'flat', value: 'flat' },
-          { label: 'vlan', value: 'vlan' },
-          { label: 'gre', value: 'gre' },
+          { label: t('GENEVE'), value: 'geneve' },
+          { label: t('VXLAN'), value: 'vxlan' },
+          { label: t('Flat'), value: 'flat' },
+          { label: t('VLAN'), value: 'vlan' },
+          { label: t('GRE'), value: 'gre' },
         ],
         onChange: (e) => {
           this.setState({
@@ -508,11 +515,11 @@ export class CreateNetwork extends ModalAction {
         type: 'select',
         options: [
           {
-            label: 'ipv4',
+            label: t('IPv4'),
             value: 'ipv4',
           },
           {
-            label: 'ipv6',
+            label: t('IPv6'),
             value: 'ipv6',
           },
         ],
@@ -530,27 +537,27 @@ export class CreateNetwork extends ModalAction {
         type: 'select',
         options: [
           {
-            label: 'dhcpv6-stateful',
+            label: t('DHCPv6-stateful'),
             value: 'dhcpv6-stateful',
           },
           {
-            label: 'dhcpv6-stateless',
+            label: t('DHCPv6-stateless'),
             value: 'dhcpv6-stateless',
           },
           {
-            label: 'slaac',
+            label: t('SLAAC'),
             value: 'slaac',
           },
         ],
         tip: subnetIpv6Tip,
-        hidden: ip_version !== 'ipv6',
+        hidden: ip_version !== 'ipv6' || !create_subnet,
         dependencies: ['ipv6_address_mode'],
         validator: (rule, value) => {
           const ipv6_address_mode =
             (this.formRef.current &&
               this.formRef.current.getFieldValue('ipv6_address_mode')) ||
             undefined;
-          // https://docs.openstack.org/neutron/xena/admin/config-ipv6.html
+          // https://docs.openstack.org/neutron/latest/admin/config-ipv6.html
           if (!value && ipv6_address_mode) {
             return Promise.resolve();
           }
@@ -566,20 +573,20 @@ export class CreateNetwork extends ModalAction {
         type: 'select',
         options: [
           {
-            label: 'dhcpv6-stateful',
+            label: t('DHCPv6-stateful'),
             value: 'dhcpv6-stateful',
           },
           {
-            label: 'dhcpv6-stateless',
+            label: t('DHCPv6-stateless'),
             value: 'dhcpv6-stateless',
           },
           {
-            label: 'slaac',
+            label: t('SLAAC'),
             value: 'slaac',
           },
         ],
         tip: subnetIpv6Tip,
-        hidden: ip_version !== 'ipv6',
+        hidden: ip_version !== 'ipv6' || !create_subnet,
       },
       {
         name: 'cidr',
@@ -606,7 +613,7 @@ export class CreateNetwork extends ModalAction {
       },
       // {
       //   name: 'connect_router',
-      //   label: t('Connect router'),
+      //   label: t('Connect Router'),
       //   type: 'check',
       //   onChange: (e) => {
       //     this.setState({
@@ -655,7 +662,7 @@ export class CreateNetwork extends ModalAction {
             ? (rule, value) => {
                 if (!this.checkGateway(value)) {
                   return Promise.reject(
-                    new Error(t('Invalid: Please input a valid ipv6.'))
+                    new Error(t('Invalid: Please input a valid IPv6.'))
                   );
                 }
                 return Promise.resolve();
@@ -683,9 +690,14 @@ export class CreateNetwork extends ModalAction {
         name: 'allocation_pools',
         label: t('Allocation Pools'),
         type: 'textarea',
-        extra: t('IP address allocation polls, one enter per line(e.g. {ip})', {
-          ip: isIpv4 ? '192.168.1.2,192.168.1.200' : '1001:1001::,1001:1002::',
-        }),
+        extra: t(
+          'IP address allocation pools, one enter per line (e.g. {ip})',
+          {
+            ip: isIpv4
+              ? '192.168.1.2,192.168.1.200'
+              : '1001:1001::,1001:1002::',
+          }
+        ),
         hidden: !(create_subnet && more),
         validator: this.validateAllocationPools,
         dependencies: ['gateway_ip'],
@@ -694,7 +706,7 @@ export class CreateNetwork extends ModalAction {
         name: 'dns',
         label: t('DNS'),
         type: 'textarea',
-        extra: t('One entry per line(e.g. {ip})', {
+        extra: t('One entry per line (e.g. {ip})', {
           ip: isIpv4 ? '114.114.114.114' : '1001:1001::/64',
         }),
         hidden: !(create_subnet && more),
@@ -705,7 +717,7 @@ export class CreateNetwork extends ModalAction {
         label: t('Host Routes'),
         type: 'textarea',
         extra: t(
-          'Additional routes announced to the instance, one entry per line(e.g. {ip})',
+          'Additional routes announced to the instance, one entry per line (e.g. {ip})',
           {
             ip: isIpv4
               ? '192.168.200.0/24,10.56.1.254'

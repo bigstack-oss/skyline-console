@@ -177,8 +177,8 @@ export class NetworkStep extends Base {
           <div>
             {t(
               'Please reasonably plan the network and subnet to which the virtual network card belongs.'
-            )}
-            {t(' You can go to the console to ')}
+            )}{' '}
+            {t('You can go to the console to')}{' '}
             {getLinkRender({
               key: 'network',
               value: `${t('create a new network/subnet')} > `,
@@ -211,7 +211,7 @@ export class NetworkStep extends Base {
       },
       {
         name: 'ipv6',
-        label: 'IPv6',
+        label: t('IPv6'),
         type: 'label',
         hidden: true,
         content: (
@@ -241,15 +241,15 @@ export class NetworkStep extends Base {
         header: (
           <div style={{ marginBottom: 8 }}>
             {t(
-              'The security group is similar to the firewall function and is used to set up network access control. '
-            )}
-            {t(' You can go to the console to ')}
+              'The security group is similar to the firewall function and is used to set up network access control.'
+            )}{' '}
+            {t('You can go to the console to')}{' '}
             {getLinkRender({
               key: 'securityGroup',
               value: `${t('create a new security group')}> `,
             })}
             {t(
-              'Note: The security group you use will act on all virtual adapters of the instance.'
+              'Note: The security group you use will act on all ports of the instance.'
             )}
           </div>
         ),

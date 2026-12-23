@@ -65,6 +65,12 @@ export class NeutronClient extends Base {
             method: 'put',
           },
         ],
+        subResources: [
+          {
+            name: 'l3Agents',
+            key: 'l3-agents',
+          },
+        ],
       },
       {
         key: 'floatingips',
@@ -96,6 +102,11 @@ export class NeutronClient extends Base {
             responseKey: 'router',
           },
         ],
+      },
+      {
+        name: 'rbacPolicies',
+        key: 'rbac-policies',
+        responseKey: 'rbac_policy',
       },
       {
         name: 'firewalls',

@@ -393,7 +393,7 @@ const renderMenu = (t) => {
           children: [
             {
               path: /^\/network\/floatingip-admin\/detail\/.[^/]+$/,
-              name: t('Floating Ip Detail'),
+              name: t('Floating IP Detail'),
               key: 'fipDetailAdmin',
               level: 2,
               routePath: '/network/floatingip-admin/detail/:id',
@@ -416,7 +416,7 @@ const renderMenu = (t) => {
             },
             {
               path: /^\/network\/load-balancers-admin\/.[^/]+\/listener\/.[^/]+$/,
-              name: t('Listener Detail'),
+              name: t('Listener Details'),
               key: 'lbListenerDetailAdmin',
               level: 2,
               routePath:
@@ -452,6 +452,21 @@ const renderMenu = (t) => {
               key: 'securityGroupDetailAdmin',
               level: 2,
               routePath: '/network/security-group-admin/detail/:id',
+            },
+          ],
+        },
+        {
+          path: '/network/rbac-policies-admin',
+          name: t('RBAC Policies'),
+          key: 'rbacPolicyAdmin',
+          level: 1,
+          children: [
+            {
+              path: /^\/network\/rbac-policies-admin\/detail\/.[^/]+$/,
+              name: t('RBAC Policy Detail'),
+              key: 'rbacPolicyDetailAdmin',
+              level: 2,
+              routePath: '/network/rbac-policies-admin/detail/:id',
             },
           ],
         },
@@ -901,7 +916,7 @@ const renderMenu = (t) => {
     // },
     {
       path: '/configuration-admin',
-      name: t('Global Setting'),
+      name: t('Global Settings'),
       key: 'configurationAdmin',
       icon: globalSettingPageIcon,
       children: [

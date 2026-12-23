@@ -144,7 +144,7 @@ export class BaseDetail extends Base {
     const { extra_specs = {} } = flavor;
     const options = [
       {
-        label: t('Flavor Name'),
+        label: t('Name'),
         content: flavor.original_name,
       },
       {
@@ -152,7 +152,7 @@ export class BaseDetail extends Base {
         content: `${flavor.ram / 1024} GiB`,
       },
       {
-        label: t('VCPUs'),
+        label: t('vCPU'),
         content: flavor.vcpus,
       },
     ];
@@ -162,7 +162,7 @@ export class BaseDetail extends Base {
         'visualization_compute_optimized_type_with_gpu'
     ) {
       options.push({
-        label: t('VGPU'),
+        label: t('vGPU'),
         content: extra_specs['resources:VGPU'],
       });
     }
@@ -414,7 +414,7 @@ export class BaseDetail extends Base {
           ),
         },
         {
-          label: t('Create Time'),
+          label: t('Created At'),
           value: (
             <span className={styles['volume-info-value']}>
               {getSinceTime(item.created_at) || '-'}

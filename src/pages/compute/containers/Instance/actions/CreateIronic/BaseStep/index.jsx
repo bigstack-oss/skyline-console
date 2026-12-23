@@ -155,7 +155,7 @@ export class BaseStep extends Base {
       },
       {
         name: 'availableZone',
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         type: 'select',
         placeholder: t('Please select'),
         isWrappedValue: true,
@@ -170,7 +170,7 @@ export class BaseStep extends Base {
       },
       {
         name: 'flavor',
-        label: t('Specification'),
+        label: t('Flavor'),
         type: 'select-table',
         component: (
           <FlavorSelectTable isIronic="true" onChange={this.onFlavorChange} />

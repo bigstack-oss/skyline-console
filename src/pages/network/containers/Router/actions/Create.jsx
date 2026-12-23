@@ -194,7 +194,10 @@ export class Create extends ModalAction {
         name: 'openExternalNetwork',
         label: t('Options'),
         type: 'check',
-        content: t('Open External Gateway'),
+        tip: t(
+          'When enabled, router will use the external network as its default gateway.'
+        ),
+        content: t('External Gateway'),
       },
       {
         name: 'externalNetwork',

@@ -113,8 +113,8 @@ export class ConfirmStep extends Base {
     const { flavor } = context;
     const { disk, ram, vcpus } = flavor.selectedRows[0];
     return disk
-      ? `${vcpus}VCPU/${disk}GiB/${Number.parseInt(ram / 1024, 10)}GiB`
-      : `${vcpus}VCPU/${Number.parseInt(ram / 1024, 10)}GiB`;
+      ? `${vcpus} vCPU/${disk} GiB/${Number.parseInt(ram / 1024, 10)} GiB`
+      : `${vcpus} vCPU/${Number.parseInt(ram / 1024, 10)} GiB`;
   }
 
   getSourceValue() {
@@ -131,9 +131,9 @@ export class ConfirmStep extends Base {
       const { networkOption, subnetOption, ipTypeOption, ip } = it.value;
       const subnet =
         ipTypeOption.value === 1 ? subnetOption.name || subnetOption.label : '';
-      return `${networkOption.name || networkOption.label} ${
+      return `${networkOption.name || networkOption.label} (${
         ipTypeOption.label
-      } ${subnet} ${ipTypeOption.value === 1 ? ip : ''}`;
+      }) ${subnet} ${ipTypeOption.value === 1 ? ip : ''}`.trim();
     });
     return (
       <Row>
@@ -259,7 +259,7 @@ export class ConfirmStep extends Base {
         key: 'deleteVolume',
       },
       {
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         value: context.availableZone.label,
       },
       {
@@ -324,12 +324,12 @@ export class ConfirmStep extends Base {
         },
         items: [
           {
-            label: `${t('Virtual LAN')}(${t('New')})`,
+            label: `${t('Virtual Interfaces')}`,
             value: this.getVirtualLANs(),
             span: 1,
           },
           {
-            label: `${t('Virtual LAN')}(${t('Created')})`,
+            label: `${t('Ports')}`,
             value: this.getPorts(),
             span: 1,
           },
@@ -353,7 +353,7 @@ export class ConfirmStep extends Base {
         },
         items: [
           {
-            label: t('Name'),
+            label: t('Instance Name'),
             value: context.name,
           },
           {

@@ -17,6 +17,7 @@ import { get } from 'lodash';
 import client from 'client';
 import Base, { findInListById } from 'stores/base';
 import { mapperRule } from 'resources/neutron/security-group-rule';
+import { hashPasswordForCloudInit } from 'src/resources/nova/instance';
 import { RecycleBinStore } from '../skyline/recycle-server';
 
 // The row the skyline API's /extension/servers returns, built from a
@@ -379,11 +380,34 @@ export class ServerStore extends Base {
   }
 
   @action
+  async reset({ id, state = 'active' }) {
+    const body = {
+      'os-resetState': {
+        state,
+      },
+    };
+    return this.operation({ body, id });
+  }
+
+  @action
   async forceDelete({ id }) {
     const body = {
       forceDelete: null,
     };
     return this.client.action(id, body);
+  }
+
+  @action
+  async rescue(id, rescue) {
+    return this.client.action(id, rescue);
+  }
+
+  @action
+  async unrescue({ id }) {
+    const body = {
+      unrescue: null,
+    };
+    return this.operation({ body, id });
   }
 
   @action
@@ -420,7 +444,7 @@ export class ServerStore extends Base {
   async changePassword({ id, password }) {
     const body = {
       changePassword: {
-        adminPass: password,
+        adminPass: hashPasswordForCloudInit(password),
       },
     };
     return this.operation({ body, id });
@@ -442,10 +466,10 @@ export class ServerStore extends Base {
   }
 
   @action
-  async rebuild({ id, image }) {
+  async rebuild({ id, imageRef }) {
     const body = {
       rebuild: {
-        imageRef: image,
+        imageRef,
       },
     };
     return this.operation({ body, id });

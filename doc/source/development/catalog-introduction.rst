@@ -58,7 +58,7 @@ Introduction to the first-level directory
 -  :guilabel:`tools`: Other tools folder, containing git tools
 
 Catalog Introduction-Image Version
------------------------------------
+----------------------------------
 
 .. code-block:: text
 
@@ -115,7 +115,7 @@ Catalog Introduction-Image Version
     │   │   ├── Blank    (Blank layout)
     │   │   ├── User    (Layout used for login)
     │   │   ├── admin-menu.jsx  (Menu configuration used by the management platform)
-    │   │   └── menu.jsx    (Menu configuration used by the console)
+    │   │   └── menu.jsx    (Menu configuration used by the project)
     │   ├── locales (Translation)
     │   │   ├── en.json
     │   │   ├── index.js
@@ -135,7 +135,7 @@ Catalog Introduction-Image Version
     │   │   │   │   │   │   └── VirtualResource.jsx
     │   │   │   │   │   ├── index.jsx
     │   │   │   │   │   └── style.less
-    │   │   │   │   └── Overview   (Console home page)
+    │   │   │   │   └── Overview   (Project home page)
     │   │   │   │       ├── components
     │   │   │   │       │   ├── ProjectInfo.jsx
     │   │   │   │       │   ├── QuotaOverview.jsx
@@ -274,7 +274,7 @@ Catalog Introduction-Image Version
     │   │   │   │   ├── SecurityGroup   (Security group)
     │   │   │   │   ├── Topology    (Network topology)
     │   │   │   │   ├── VPN (VPN)
-    │   │   │   │   └── VirtualAdapter  (Virtual Adapter)
+    │   │   │   │   └── VirtualAdapter  (Port)
     │   │   │   └── routes  (Routing configuration)
     │   │   │       └── index.js
     │   │   ├── storage (Storage)

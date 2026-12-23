@@ -17,7 +17,7 @@ import { Button, Card, Tooltip, Switch } from 'antd';
 import { ExpandOutlined, CompressOutlined } from '@ant-design/icons';
 import styles from './index.less';
 
-const seconds = 5;
+const seconds = 2;
 
 export default function InfoButton(props) {
   const {

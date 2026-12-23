@@ -15,20 +15,20 @@ your OpenStack Compute instances. For detailed information, refer to the
 <https://docs.openstack.org/cinder/latest/admin/index.html>`__.
 
 Create a volume
-----------------
+---------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. Click :guilabel:`Create Volume`.
 
 #. On the :guilabel:`Create Volume` page, specify the following values.
 
-   :guilabel:`Available Zone`: Select a availability zone for the volume.
+   :guilabel:`Availability Zone`: Select a availability zone for the volume.
 
    :guilabel:`Data Source Type`: Select one of the following options:
 
@@ -58,7 +58,7 @@ Create a volume
    the :guilabel:`Volumes` tab.
 
 Attach a volume to an instance
--------------------------------
+------------------------------
 
 After you create one or more volumes, you can attach them to instances.
 You can attach a volume to one instance at a time.
@@ -67,7 +67,7 @@ You can attach a volume to one instance at a time.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. Select the volume to add to an instance.
@@ -94,7 +94,7 @@ Detach a volume from an instance
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. In the :guilabel:`Action` column of the volume, select
@@ -107,13 +107,13 @@ Detach a volume from an instance
    A message indicates whether the action was successful.
 
 Create a snapshot from a volume
---------------------------------
+-------------------------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. Select a volume from which to create a snapshot.
@@ -128,13 +128,13 @@ Create a snapshot from a volume
    The dashboard shows the new volume snapshot in :guilabel:`Volume Snapshots` tab.
 
 Edit a volume
---------------
+-------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. In the :guilabel:`Action` column of the volume, click :guilabel:`Edit`.
@@ -151,7 +151,7 @@ Edit a volume
       new value for volume size.
 
 Delete a volume
-----------------
+---------------
 
 When you delete an instance, the data in its attached volumes is not
 deleted.
@@ -160,7 +160,7 @@ deleted.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Storage` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Storage` tab and
    click :guilabel:`Volumes` category.
 
 #. Select the check boxes for the volumes that you want to delete.

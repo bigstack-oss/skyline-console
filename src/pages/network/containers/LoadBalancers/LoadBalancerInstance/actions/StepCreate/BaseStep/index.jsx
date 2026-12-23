@@ -16,13 +16,24 @@ import Base from 'components/Form';
 import { inject, observer } from 'mobx-react';
 import { NetworkStore } from 'stores/neutron/network';
 import { SubnetStore } from 'stores/neutron/subnet';
+import globalLoadBalancerFlavorStore from 'stores/octavia/flavor';
+import globalLoadBalancerProviderStore from 'stores/octavia/provider';
 import { LbaasStore } from 'stores/octavia/loadbalancer';
 
 export class BaseStep extends Base {
   init() {
     this.store = new LbaasStore();
+    this.flavorStore = globalLoadBalancerFlavorStore;
+    this.providerStore = globalLoadBalancerProviderStore;
     this.networkStore = new NetworkStore();
     this.subnetStore = new SubnetStore();
+    this.state = {
+      providerList: [],
+      provider: 'amphora',
+      providersLoaded: false,
+    };
+    this.getFlavors();
+    this.getProviders();
   }
 
   get title() {
@@ -38,9 +49,13 @@ export class BaseStep extends Base {
   }
 
   get defaultValue() {
+    const { providerList = [] } = this.state;
+    const defaultProvider =
+      providerList.find((p) => p.value === 'amphora') || providerList[0];
     return {
       project_id: this.props.rootStore.user.project.id,
       admin_state_enabled: true,
+      provider: defaultProvider?.value || 'amphora',
     };
   }
 
@@ -79,8 +94,46 @@ export class BaseStep extends Base {
     });
   };
 
+  async getFlavors() {
+    await this.flavorStore.fetchList({ enabled: true });
+    this.setState({
+      flavorList: this.flavorStore.list.data || [],
+      loading: false,
+    });
+  }
+
+  async getProviders() {
+    const providerList = await this.providerStore.fetchList();
+    const defaultProvider =
+      providerList.find((p) => p.value === 'amphora') || providerList[0];
+
+    this.setState(
+      (prevState) => ({
+        providerList,
+        provider: defaultProvider?.value || 'amphora',
+        providersLoaded: true,
+        loading: !prevState.flavorsLoaded,
+      }),
+      () => {
+        // Update form default value if needed
+        if (defaultProvider && this.formRef && this.formRef.current) {
+          const current = this.formRef.current.getFieldValue('provider');
+          if (!current) {
+            this.formRef.current.setFieldsValue({
+              provider: defaultProvider.value,
+            });
+          }
+        }
+      }
+    );
+  }
+
+  onProviderChange = (value) => {
+    this.setState({ provider: value });
+  };
+
   get formItems() {
-    const { network_id, subnetDetails = [] } = this.state;
+    const { network_id, subnetDetails = [], providerList = [] } = this.state;
     return [
       {
         name: 'name',
@@ -95,15 +148,70 @@ export class BaseStep extends Base {
         type: 'textarea',
       },
       {
+        name: 'provider',
+        label: t('Provider'),
+        type: 'select',
+        tip: t(
+          'Octavia Amphora provider uses dedicated instances to run load balancers. Each load balancer is deployed as one or more instance, providing strong isolation and full feature support. This provider requires additional compute resources and management of amphora images. Octavia OVN provider implements load balancing directly in the OVN networking layer without using instances. It supports only Layer 4 protocols (TCP/UDP) and does not provide advanced L7 features. This provider offers lower resource overhead but a more limited feature set compared to the Amphora provider.'
+        ),
+        required: true,
+        options:
+          providerList.length > 0
+            ? providerList
+            : [
+                { label: 'Amphora', value: 'amphora' },
+                { label: 'OVN', value: 'ovn' },
+              ],
+        onChange: this.onProviderChange,
+      },
+      {
+        name: 'flavor_id',
+        label: t('Flavors'),
+        tip: t('Select Flavor for Octavia Amphora instance(s).'),
+        type: 'select-table',
+        data: this.state.flavorList || [],
+        required: false,
+        hidden: this.state.provider === 'ovn',
+        filterParams: [
+          {
+            name: 'id',
+            label: t('ID'),
+          },
+          {
+            name: 'name',
+            label: t('Name'),
+          },
+        ],
+        columns: [
+          {
+            title: t('ID'),
+            dataIndex: 'id',
+          },
+          {
+            title: t('Name'),
+            dataIndex: 'name',
+          },
+          {
+            title: t('Description'),
+            dataIndex: 'description',
+          },
+          {
+            title: t('Enabled'),
+            dataIndex: 'enabled',
+            valueRender: 'yesNo',
+          },
+        ],
+      },
+      {
         name: 'vip_network_id',
-        label: t('Owned Network'),
+        label: t('Network'),
         type: 'network-select-table',
         onChange: this.handleOwnedNetworkChange,
         required: true,
       },
       {
         name: 'vip_address',
-        label: t('Owned Subnet'),
+        label: t('Subnet'),
         type: 'ip-distributor',
         subnets: subnetDetails,
         formRef: this.formRef,

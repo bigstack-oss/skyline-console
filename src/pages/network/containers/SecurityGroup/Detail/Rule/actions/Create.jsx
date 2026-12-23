@@ -261,16 +261,14 @@ export class Create extends ModalAction {
       },
       {
         name: 'sourcePort',
-        label:
+        label: t('Port or Port Range'),
+        extra:
           direction === 'egress'
-            ? t('Destination Port/Port Range')
-            : t('Source Port/Port Range'),
+            ? t('Input destination port or port range (example: 80 or 80:160)')
+            : t('Input source port or port range (example: 80 or 80:160)'),
         type: 'port-range',
         required: showSourcePort,
         hidden: !showSourcePort,
-        extra:
-          direction === 'egress' &&
-          t('Input destination port or port range (example: 80 or 80:160)'),
       },
       {
         name: 'ipProtocol',
@@ -290,7 +288,7 @@ export class Create extends ModalAction {
         max: 255,
         required: false,
         hidden: !isCustomIcmp,
-        help: t('Please input ICMP type(0-255)'),
+        help: t('Please input ICMP type (0-255)'),
       },
       {
         name: 'icmpCode',
@@ -300,7 +298,14 @@ export class Create extends ModalAction {
         max: 255,
         required: false,
         hidden: !isCustomIcmp,
-        help: t('Please input ICMP code(0-255)'),
+        help: t('Please input ICMP code (0-255)'),
+      },
+      {
+        name: 'description',
+        label: t('Description'),
+        type: 'textarea',
+        required: false,
+        placeholder: t('Description for this rule'),
       },
       {
         name: 'remoteType',
@@ -308,7 +313,7 @@ export class Create extends ModalAction {
         type: 'select',
         required: showRemoteType,
         options: [
-          { value: 'cidr', label: t('cidr') },
+          { value: 'cidr', label: t('CIDR') },
           { value: 'sg', label: t('Security Group') },
         ],
         hidden: !showRemoteType,
@@ -320,9 +325,9 @@ export class Create extends ModalAction {
         hidden: !showRemoteIpPrefix,
         required: showRemoteIpPrefix,
         validator: showRemoteIpPrefix ? cidrAllValidate : null,
-        placeholder: t('Please input IPv4 or IPv6 cidr'),
+        placeholder: t('Please input IPv4 or IPv6 CIDR'),
         extra: t(
-          'Please input IPv4 or IPv6 cidr, (e.g. 192.168.0.0/24, 2001:DB8::/48)'
+          'Please input IPv4 or IPv6 CIDR, (e.g. 192.168.0.0/24, 2001:DB8::/48)'
         ),
       },
       {

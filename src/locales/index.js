@@ -24,6 +24,6 @@ export default {
   'zh-hant': zhHantData,
   en: enData,
   'ko-kr': krData,
-  tr: trData,
+  'tr-tr': trData,
   ru: ruData,
 };

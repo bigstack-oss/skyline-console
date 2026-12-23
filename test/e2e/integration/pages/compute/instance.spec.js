@@ -223,7 +223,7 @@ describe('The Instance Page', () => {
 
   it('successfully disassociate floating ip', () => {
     cy.tableSearchText(name)
-      .clickActionInMoreSub('Disassociate Floating Ip', 'Related Resources')
+      .clickActionInMoreSub('Disassociate Floating IP', 'Related Resources')
       .wait(5000)
       .formSelect('address')
       .clickModalActionSubmitButton();
@@ -242,11 +242,11 @@ describe('The Instance Page', () => {
     if (!ableChangePwd) {
       return;
     }
-    const passowrdNew = `${password}_1`;
+    const passwordNew = `${password}_1`;
     cy.tableSearchText(name)
       .clickActionInMoreSub('Change Password', 'Configuration Update')
-      .formInput('password', passowrdNew)
-      .formInput('confirmPassword', passowrdNew)
+      .formInput('password', passwordNew)
+      .formInput('confirmPassword', passwordNew)
       .clickModalActionSubmitButton();
   });
 

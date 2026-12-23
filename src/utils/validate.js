@@ -19,14 +19,38 @@ import { isValidPhoneNumber } from 'libphonenumber-js';
 
 const { v4, v6 } = cidrRegex;
 
+function isValidPort(portStr) {
+  if (/^\d+$/.test(portStr) && (portStr === '0' || portStr[0] !== '0')) {
+    const port = parseInt(portStr, 10);
+    return port >= 0 && port <= 65535;
+  }
+  return false;
+}
+
+function validatePortRange(inputStr) {
+  const parts = inputStr.split(':');
+
+  if (parts.length > 2) {
+    return false;
+  }
+
+  for (let i = 0; i < parts.length; i++) {
+    if (!isValidPort(parts[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+const portRangeRegex = validatePortRange;
+
 const cidr = cidrRegex({ exact: true });
 const ipCidr = v4({ exact: true });
 const ipv6Cidr = v6({ exact: true });
 const nameRegex =
   /^[a-zA-Z\u4e00-\u9fa5][\u4e00-\u9fa5\w"'\[\]^.:()_-]{0,127}$/; // eslint-disable-line
 const macRegex = /^[A-F0-9]{2}(:[A-F0-9]{2}){5}$/;
-const portRangeRegex =
-  /^([1-9]|[1-5]?[0-9]{2,4}|6[1-4][0-9]{3}|65[1-4][0-9]{2}|655[1-2][0-9]|6553[1-5])(:([1-9]|[1-5]?[0-9]{2,4}|6[1-4][0-9]{3}|65[1-4][0-9]{2}|655[1-2][0-9]|6553[1-5]))?$/;
 const ipWithMask =
   /^(?:(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2]\d|3[0-2])$/;
 const passwordRegex =
@@ -34,7 +58,7 @@ const passwordRegex =
 const instancePasswordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d\\[\]`~!@#$%^&*()_\-+=?:"{}|,.\\/;']{8,16}$/;
 const emailRegex =
-  /^[A-Za-z\d]+([-_.][A-Za-z\d]+)*@([A-Za-z\d]+[-.])+[A-Za-z\d]{2,4}$/;
+  /^[A-Za-z\d]+([._+-][A-Za-z\d]+)*@([A-Za-z\d]+[.-])+[A-Za-z\d]{2,63}$/;
 const nameRegexWithoutChinese = /^[a-zA-Z][\w"'\[\]^.:()_-]{0,127}$/; // eslint-disable-line
 const fileNameRegex = /^[A-Za-z]+[A-Za-z\d-]{2,62}$/;
 const stackNameRegex = /^[A-Za-z]+[A-Za-z\d._-]{1,254}$/;
@@ -49,7 +73,7 @@ const ipv6CidrOnly =
   /^(([a-zA-Z]|[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*([A-Za-z]|[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9])$|^\s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))(%.+)?\s*\/(1[01][0-9]|12[0-8]|[0-9]{1,2})$/;
 const asciiRegex = /^[\x00-\x7f]*$/; // eslint-disable-line
 const swiftFileNameRegex =
-  /^[A-Za-z\u4e00-\u9fa5]+[A-Za-z\u4e00-\u9fa5\d-.]{2,62}$/;
+  /^[A-Za-z\u4e00-\u9fa5]+[A-Za-z\u4e00-\u9fa5\d-._]{2,62}$/;
 const domainRegex =
   /^[a-zA-Z0-9]([-a-zA-Z0-9]{0,62}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([-a-zA-Z0-9]{0,62}[a-zA-Z0-9])?)*$/;
 const databaseNameRegex = /^(?=.*[0-9a-zA-Z])[-_0-9a-zA-Z]{2,64}$/;
@@ -214,13 +238,69 @@ const compareIpv6 = (ip1, ip2) => {
   return 0;
 };
 
+const getFirstIpFromCidr = (cidrInput) => {
+  if (!cidrInput) {
+    return null;
+  }
+
+  const [ip, prefix] = cidrInput.split('/');
+  if (!ip || !prefix) {
+    return null;
+  }
+
+  if (ip.includes('.')) {
+    return getFirstIpv4FromCidr(ip, prefix);
+  }
+
+  if (ip.includes(':')) {
+    return getFirstIpv6FromCidr(ip);
+  }
+
+  return null;
+};
+
+const getFirstIpv4FromCidr = (ip, prefix) => {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+
+  try {
+    /* eslint-disable no-bitwise */
+    const ipNum =
+      (parseInt(parts[0], 10) << 24) +
+      (parseInt(parts[1], 10) << 16) +
+      (parseInt(parts[2], 10) << 8) +
+      parseInt(parts[3], 10);
+
+    const mask = 0xffffffff << (32 - parseInt(prefix, 10));
+    const networkNum = ipNum & mask;
+    const firstIpNum = networkNum + 1;
+
+    return [
+      (firstIpNum >>> 24) & 0xff,
+      (firstIpNum >>> 16) & 0xff,
+      (firstIpNum >>> 8) & 0xff,
+      firstIpNum & 0xff,
+    ].join('.');
+    /* eslint-enable no-bitwise */
+  } catch (error) {
+    return null;
+  }
+};
+
+const getFirstIpv6FromCidr = (ip) => {
+  if (ip.includes('::')) {
+    return ip.replace(/::/, '::1');
+  }
+  return `${ip}:1`;
+};
+
 const ipv4Validator = (item, value) => {
   const { required } = item;
   if (!isNil(value) && value !== '') {
     if (isIPv4(value)) {
       return Promise.resolve(true);
     }
-    return Promise.reject(new Error(t('Invalid: Please input a valid ipv4')));
+    return Promise.reject(new Error(t('Invalid: Please input a valid IPv4.')));
   }
   if (required && (isNil(value) || value === '')) {
     return Promise.reject();
@@ -234,7 +314,7 @@ const ipv6Validator = (item, value) => {
     if (isIpv6(value)) {
       return Promise.resolve(true);
     }
-    return Promise.reject(new Error(t('Invalid: Please input a valid ipv4')));
+    return Promise.reject(new Error(t('Invalid: Please input a valid IPv4.')));
   }
   if (required && (isNil(value) || value === '')) {
     return Promise.reject();
@@ -256,6 +336,7 @@ export const ipValidate = {
   isIpInRangeIPv6,
   isIpInRangeAll,
   compareIpv6,
+  getFirstIpFromCidr,
   ipv4Validator,
   ipv6Validator,
 };
@@ -336,7 +417,7 @@ const filenameMessage = t(
 );
 
 const swiftFilenameMessage = t(
-  'The name should start with upper letter, lower letter or chinese, and be a string of 3 to 63, characters can only contain "0-9, a-z, A-Z, chinese, -, .".'
+  'The name should start with upper letter, lower letter or chinese, and be a string of 3 to 63, characters can only contain "0-9, a-z, A-Z, chinese, -, _, .".'
 );
 
 const keypairNameMessage = t(
@@ -392,7 +473,7 @@ export const portRangeMessage = t(
 );
 
 export const macAddressMessage = t(
-  'Invalid Mac Address. Please Use ":" as separator.'
+  'Invalid MAC Address. Please use ":" as separator.'
 );
 
 const asciiMessage = t('Please enter a valid ASCII code');
@@ -558,7 +639,7 @@ export const cidrAllValidate = (rule, value) => {
   }
   return Promise.reject(
     getErrorMessage(
-      t('CIDR Format Error(e.g. 192.168.0.0/24, 2001:DB8::/48)'),
+      t('CIDR Format Error (e.g. 192.168.0.0/24, 2001:DB8::/48)'),
       true
     )
   );
@@ -579,7 +660,7 @@ export const portRangeValidate = (rule, value) => {
   if (!value && required) {
     return Promise.reject(message || t('Please input'));
   }
-  if (portRangeRegex.test(value)) {
+  if (portRangeRegex(value)) {
     const ports = value.split(':');
     if (Number(ports[0]) > Number(ports[1])) {
       return Promise.reject(new Error(`${t('Invalid: ')}${rangeMessage}`));

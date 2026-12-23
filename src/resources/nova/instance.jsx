@@ -24,6 +24,7 @@ import UnlockSvgIcon from 'asset/cube/monochrome/unlock.svg';
 import { isEmpty } from 'lodash';
 import { openSearchApi } from 'src/apis/openSearchApi';
 import { dataCenterStore } from 'src/stores/datacenters/DataCenterStore';
+import { sha512 } from 'sha512-crypt-ts';
 
 const lockIcon = (
   <Tooltip
@@ -56,7 +57,7 @@ export const stableStatus = {
   paused: t('Paused'),
   error: t('Error'),
   resize: t('Resizing or Migrating'),
-  verify_resize: t('Resizing or Migrating'),
+  verify_resize: t('Verify Resize/Migrate'),
   revert_resize: t('Revert Resize/Migrate'),
   // reboot: t('Reboot'),
   // hard_reboot: t('Hard Reboot'),
@@ -174,6 +175,9 @@ export const isShutOff = (item) => checkStatus(['shutoff'], item);
 
 export const isActive = (item) => checkStatus(['active'], item);
 
+export const isActiveOrRescue = (item) =>
+  checkStatus(['active', 'rescue'], item);
+
 export const isStopped = (item) => checkStatus(['stopped'], item);
 
 export const isPaused = (item) => checkStatus(['paused'], item);
@@ -217,7 +221,7 @@ const passwordAndUserData =
   'Content-Disposition: attachment; filename="passwd-script.txt" \n' +
   '\n' +
   '#!/bin/sh\n' +
-  "echo 'USER_NAME:USER_PASSWORD' | chpasswd\n" +
+  "echo 'USER_NAME:USER_PASSWORD' | chpasswd  --encrypted \n" +
   '\n' +
   '--===============2309984059743762475==\n' +
   'Content-Type: text/x-shellscript; charset="us-ascii" \n' +
@@ -250,7 +254,7 @@ const onlyPassword =
   'Content-Disposition: attachment; filename="passwd-script.txt" \n' +
   '\n' +
   '#!/bin/sh\n' +
-  "echo 'USER_NAME:USER_PASSWORD' | chpasswd\n" +
+  "echo 'USER_NAME:USER_PASSWORD' | chpasswd --encrypted \n" +
   '\n' +
   '--===============2309984059743762475==--';
 
@@ -264,18 +268,20 @@ const onlyUserData =
   'Content-Transfer-Encoding: 7bit\n' +
   'Content-Disposition: attachment; filename="init-shell.txt" \n' +
   '\n' +
-  'USER_DATA\n' +
+  'USER_DATA | chpasswd --encrypted\n' +
   '\n' +
   '--===============2309984059743762475==--';
 
 export const getUserData = (password, userData, username = 'root') => {
+  const hashedPassword = hashPasswordForCloudInit(password);
+
   if (password && userData) {
-    let str = passwordAndUserData.replace(/USER_PASSWORD/g, password);
+    let str = passwordAndUserData.replace(/USER_PASSWORD/g, hashedPassword);
     str = str.replace(/USER_NAME/g, username);
     return str.replace(/USER_DATA/g, userData);
   }
   if (password) {
-    const str = onlyPassword.replace(/USER_PASSWORD/g, password);
+    const str = onlyPassword.replace(/USER_PASSWORD/g, hashedPassword);
     return str.replace(/USER_NAME/g, username);
   }
   return onlyUserData.replace(/USER_DATA/g, userData);
@@ -320,7 +326,7 @@ export const instanceColumnsBackend = [
     ),
   },
   {
-    title: t('Fixed IP'),
+    title: t('Instance IP'),
     dataIndex: 'fixed_addresses',
     width: 120,
     sorter: false,
@@ -587,6 +593,17 @@ export const actionColumn = (self) => {
       self.getLinkRender('userDetail', value, { id: value }, null),
   });
 
+  result.push({
+    title: t('User ID'),
+    dataIndex: 'user_id',
+    isHideable: true,
+    hidden: self.isAdminPage,
+    render: (value) => {
+      const isSelf = value === self?.currentUser?.user?.id;
+      return isSelf ? `${value} (${t('Current User')})` : value;
+    },
+  });
+
   return result;
 };
 
@@ -622,4 +639,19 @@ export const isBootFromVolume = (item) => {
     return !originData.image;
   }
   return !item.image;
+};
+
+export const hashPasswordForCloudInit = (password) => {
+  const hashedPassword = sha512.crypt(password, randomSalt());
+  return hashedPassword;
+};
+const randomSalt = () => {
+  const alphabet =
+    '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ./';
+  const length = 8 + Math.random() * 8;
+  let result = '';
+  for (let i = length; i > 0; --i) {
+    result += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return result;
 };

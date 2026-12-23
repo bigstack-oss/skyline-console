@@ -12,4 +12,5 @@ globalVariables:
     - zh-hant
     - zh-hans
     - ko-kr
+    - tr-tr
     - ru

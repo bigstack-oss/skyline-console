@@ -1,3 +1,17 @@
+// Copyright 2021 99cloud
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 import React from 'react';
 import { Badge } from 'antd';
 import { getIdRender } from 'utils/table';
@@ -10,7 +24,7 @@ export const statusTypes = [
     value: true,
   },
   {
-    label: t('Forbidden'),
+    label: t('Disable'),
     value: false,
   },
 ];
@@ -43,10 +57,10 @@ export const getCheckedOptions = () => {
 export const getDomainFormItem = (self) => {
   return {
     name: 'domain_id',
-    label: t('Affiliated Domain'),
+    label: t('Domain'),
     type: 'select',
     checkOptions: getCheckedOptions(),
-    checkBoxInfo: t('Show All Domain'),
+    checkBoxInfo: t('Show All Domains'),
     options: getDomainOptions(self),
     allowClear: false,
     onChange: (e) => {
@@ -71,7 +85,20 @@ export const enabledColumn = {
   stringify: (val) => (val ? t('Yes') : t('No')),
 };
 
-export const nameDomainColumns = [
+export const domainColumn = {
+  dataIndex: 'domainName',
+  title: t('Domain ID/Name'),
+  render: (value, record) => {
+    return (
+      <>
+        <div>{getIdRender(record.domain_id, true, false)}</div>
+        <div>{value}</div>
+      </>
+    );
+  },
+};
+
+export const projectDomainColumns = [
   {
     dataIndex: 'name',
     title: t('Project ID/Name'),
@@ -84,18 +111,39 @@ export const nameDomainColumns = [
       );
     },
   },
+  domainColumn,
+];
+
+export const userDomainColumns = [
   {
-    dataIndex: 'domainName',
-    title: t('Domain ID/Name'),
+    dataIndex: 'name',
+    title: t('User ID/Name'),
     render: (value, record) => {
       return (
         <>
-          <div>{getIdRender(record.domain_id, true, false)}</div>
+          <div>{getIdRender(record.id, true, false)}</div>
           <div>{value}</div>
         </>
       );
     },
   },
+  domainColumn,
+];
+
+export const groupDomainColumns = [
+  {
+    dataIndex: 'name',
+    title: t('User Group ID/Name'),
+    render: (value, record) => {
+      return (
+        <>
+          <div>{getIdRender(record.id, true, false)}</div>
+          <div>{value}</div>
+        </>
+      );
+    },
+  },
+  domainColumn,
 ];
 
 export const transferFilterOption = (inputValue, record) => {

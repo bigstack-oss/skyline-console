@@ -53,7 +53,7 @@ export class BaseDetail extends Base {
         dataIndex: 'mac_address',
       },
       {
-        label: t('Port Security Enabled'),
+        label: t('Port Security'),
         dataIndex: 'port_security_enabled',
         valueRender: 'yesNo',
       },
@@ -143,7 +143,7 @@ export class BaseDetail extends Base {
   get binding() {
     let options = [
       {
-        label: t('VNIC Type'),
+        label: t('vNIC Type'),
         dataIndex: 'binding__vnic_type',
       },
     ];

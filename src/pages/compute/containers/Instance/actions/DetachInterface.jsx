@@ -28,6 +28,7 @@ export class DetachInterface extends ModalAction {
     this.store = new ServerStore();
     this.getPorts();
     this.state.portLoading = true;
+    this.state.autoSelectInterface = null;
   }
 
   get name() {
@@ -64,14 +65,26 @@ export class DetachInterface extends ModalAction {
     this.setState({
       portLoading: false,
     });
+
+    if (this.ports && this.ports.length === 1) {
+      const [{ id }] = this.ports;
+      const selected = { selectedRowKeys: [id] };
+
+      this.setState({ autoSelectInterface: selected }, () => {
+        const setForm = () =>
+          this.formRef?.current?.setFieldsValue({ interfaces: selected });
+        if (!setForm()) {
+          Promise.resolve().then(setForm);
+        }
+      });
+    }
   }
 
   get defaultValue() {
     const { name } = this.item;
-    const value = {
+    return {
       instance: name,
     };
-    return value;
   }
 
   static policy = 'os_compute_api:os-attach-interfaces:delete';
@@ -84,7 +97,7 @@ export class DetachInterface extends ModalAction {
     );
 
   get formItems() {
-    const { portLoading } = this.state;
+    const { portLoading, autoSelectInterface } = this.state;
     return [
       {
         name: 'instance',
@@ -100,15 +113,16 @@ export class DetachInterface extends ModalAction {
         data: this.ports,
         isLoading: portLoading,
         isMulti: true,
+        initValue: autoSelectInterface || {},
         filterParams: [
           {
-            label: t('Ip Address'),
+            label: t('IP Address'),
             name: 'name',
           },
         ],
         columns: [
           {
-            title: t('Ip Address'),
+            title: t('IP Address'),
             dataIndex: 'fixed_ips',
             render: (value) =>
               value.map((item) => (
@@ -121,7 +135,7 @@ export class DetachInterface extends ModalAction {
             valueMap: portStatus,
           },
           {
-            title: t('Mac Address'),
+            title: t('MAC Address'),
             dataIndex: 'mac_addr',
           },
         ],
