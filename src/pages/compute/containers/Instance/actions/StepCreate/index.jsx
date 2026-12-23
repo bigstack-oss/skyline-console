@@ -22,7 +22,7 @@ import globalProjectStore from 'stores/keystone/project';
 import globalVolumeStore from 'stores/cinder/volume';
 import classnames from 'classnames';
 import { isEmpty, isFinite, isString } from 'lodash';
-import { getUserData, hashPasswordForCloudInit } from 'resources/nova/instance';
+import { getUserData, isWindowsImage, setServerPassword } from 'resources/nova/instance';
 import { getAllDataDisks } from 'resources/cinder/snapshot';
 import { getGiBValue } from 'utils/index';
 import Notify from 'components/Notify';
@@ -181,10 +181,10 @@ export class StepCreate extends StepAction {
     } = toJS(this.projectStore.novaQuota) || {};
     const { data = {} } = this.state;
     const { count = 1 } = data;
-    const quotaError = this.checkQuotaInput();
+    this.checkQuotaInput();
     const instanceQuotaInfo = {
       ...instances,
-      add: quotaError ? 0 : count,
+      add: count,
       name: 'instance',
       title: t('Instance'),
       // type: 'line',
@@ -193,7 +193,7 @@ export class StepCreate extends StepAction {
     const { newCPU, newRam } = this.getFlavorInput();
     const cpuQuotaInfo = {
       ...cores,
-      add: quotaError ? 0 : newCPU,
+      add: newCPU,
       name: 'cpu',
       title: t('CPU'),
       type: 'line',
@@ -201,7 +201,7 @@ export class StepCreate extends StepAction {
 
     const ramQuotaInfo = {
       ...ram,
-      add: quotaError ? 0 : newRam,
+      add: newRam,
       name: 'ram',
       title: t('Memory (GiB)'),
       type: 'line',
@@ -211,14 +211,14 @@ export class StepCreate extends StepAction {
     const { totalNewCount, totalNewSize } = this.getVolumeInputMap();
     const volumeQuotaInfo = {
       ...volumeQuota.volumes,
-      add: quotaError ? 0 : totalNewCount,
+      add: totalNewCount,
       name: 'volume',
       title: t('Volume'),
       type: 'line',
     };
     const volumeSizeQuotaInfo = {
       ...volumeQuota.gigabytes,
-      add: quotaError ? 0 : totalNewSize,
+      add: totalNewSize,
       name: 'volumeSize',
       title: t('Volume Capacity (GiB)'),
       type: 'line',
@@ -235,7 +235,7 @@ export class StepCreate extends StepAction {
       const { add, ...rest } = serverGroupQuota;
       const quota = {
         ...rest,
-        add: quotaError ? 0 : add,
+        add,
       };
       quotaInfo.push(quota);
     }
@@ -840,7 +840,7 @@ export class StepCreate extends StepAction {
     if (loginType.value === 'keypair') {
       server.key_name = keypair.selectedRowKeys[0];
     } else {
-      server.adminPass = password;
+      setServerPassword(server, password);
     }
     if (count > 1) {
       server.min_count = count;
@@ -851,14 +851,13 @@ export class StepCreate extends StepAction {
       server.hypervisor_hostname =
         physicalNode.selectedRows[0].hypervisor_hostname;
     }
-    if (server.adminPass || userData) {
-      const { username } = values;
+    const { username } = values;
+    if (!isWindowsImage(values) && (server.adminPass || userData)) {
       server.user_data = btoa(
         getUserData(server.adminPass, userData, username || 'root')
       );
-    }
-    if (server.adminPass) {
-      server.adminPass = hashPasswordForCloudInit(server.adminPass);
+    } else if (isWindowsImage(values) && userData) {
+      server.user_data = btoa(userData);
     }
     const body = {
       server,
