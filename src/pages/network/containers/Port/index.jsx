@@ -219,7 +219,7 @@ export class Port extends Base {
         sorter: false,
       },
       {
-        title: t('Owned Network ID/Name'),
+        title: t('Network ID/Name'),
         dataIndex: 'network_name',
         isLink: true,
         routeName: this.getRouteName('networkDetail'),
@@ -227,7 +227,7 @@ export class Port extends Base {
         sorter: false,
       },
       {
-        title: t('IPv4 Address'),
+        title: t('IPv4'),
         dataIndex: 'ipv4',
         render: (value) => value.map((it) => <div key={it}>{it}</div>),
         isHideable: true,
@@ -235,7 +235,7 @@ export class Port extends Base {
         sorter: false,
       },
       {
-        title: t('IPv6 Address'),
+        title: t('IPv6'),
         dataIndex: 'ipv6',
         render: (value) => value.map((it) => <div key={it}>{it}</div>),
         isHideable: true,
@@ -243,7 +243,7 @@ export class Port extends Base {
         sorter: false,
       },
       {
-        title: t('Mac Address'),
+        title: t('MAC Address'),
         dataIndex: 'mac_address',
         isHideable: true,
       },
@@ -282,7 +282,7 @@ export class Port extends Base {
     ];
     if (!this.isNetworkDetail) {
       ret.splice(1, 0, {
-        label: t('Owned Network'),
+        label: t('Network'),
         name: 'network_name',
       });
     }
@@ -293,7 +293,7 @@ export class Port extends Base {
         {
           label: t('Instance'),
           key: 'compute:nova',
-          checkLabel: t('View virtual adapters'),
+          checkLabel: t('View Ports'),
           isQuick: true,
         },
         {

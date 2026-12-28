@@ -57,7 +57,7 @@ export class ProjectInfo extends Component {
   renderDomain() {
     return (
       <div className={styles['project-column']}>
-        <div className={styles['column-label']}>{t('Affiliated Domain')}</div>
+        <div className={styles['column-label']}>{t('Domain')}</div>
         <span className={styles['column-colon']}>:</span>
         <div className={styles['column-text']}>
           {this.currentUser.domain.name}

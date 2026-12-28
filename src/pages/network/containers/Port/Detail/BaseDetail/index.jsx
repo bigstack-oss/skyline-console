@@ -17,6 +17,12 @@ import Base from 'containers/BaseDetail';
 import { qosEndpoint } from 'client/client/constants';
 
 export class BaseDetail extends Base {
+  get leftCardsStyle() {
+    return {
+      flex: 1,
+    };
+  }
+
   get leftCards() {
     return [this.baseInfoCard];
   }
@@ -28,11 +34,11 @@ export class BaseDetail extends Base {
   get baseInfoCard() {
     const options = [
       {
-        label: t('Bind Device Type'),
+        label: t('Device Owner'),
         dataIndex: 'device_owner',
       },
       {
-        label: t('Bind Device'),
+        label: t('Device ID'),
         dataIndex: 'device_id',
         render: (data, record) => {
           const { itemInList: { device_id, device_owner, server_name } = {} } =
@@ -52,7 +58,7 @@ export class BaseDetail extends Base {
         },
       },
       {
-        label: t('VNIC Type'),
+        label: t('vNIC Type'),
         dataIndex: 'binding:vnic_type',
       },
     ];

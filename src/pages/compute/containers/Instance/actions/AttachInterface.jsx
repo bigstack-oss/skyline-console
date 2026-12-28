@@ -70,7 +70,7 @@ export class AttachInterface extends ModalAction {
         )}
         <br />
         {t(
-          'The port created here will be automatically deleted when detach. If you need a reusable port, please go to the Virtual Adapter page to create and attach the port to instance.'
+          'The port created here will be automatically deleted when detach. If you need a reusable port, please go to the Ports page to create and attach the port to instance.'
         )}{' '}
       </>
     );
@@ -117,7 +117,7 @@ export class AttachInterface extends ModalAction {
 
   checkIP = (rule, value) => {
     if (!value || (!isIPv4(value) && !isIpv6(value))) {
-      return Promise.reject(t('Please input a valid ip!'));
+      return Promise.reject(t('Please input a valid IP!'));
     }
     const { allocation_pools: pools } = this.state.subnet || {};
     if (pools) {
@@ -125,7 +125,7 @@ export class AttachInterface extends ModalAction {
         isIpInRangeAll(value, pool.start, pool.end)
       );
       if (!okPool) {
-        return Promise.reject(t('The ip is not within the allocated pool!'));
+        return Promise.reject(t('The IP is not within the allocated pool!'));
       }
     }
     return Promise.resolve();
@@ -189,7 +189,7 @@ export class AttachInterface extends ModalAction {
             dataIndex: 'name',
           },
           {
-            title: t('Cidr'),
+            title: t('CIDR'),
             dataIndex: 'cidr',
           },
           {
@@ -202,7 +202,7 @@ export class AttachInterface extends ModalAction {
       },
       {
         name: 'ip',
-        label: t('Given IP'),
+        label: t('IP Address'),
         type: 'ip-input',
         required: ipType === 1,
         hidden: ipType !== 1,

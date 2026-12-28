@@ -98,7 +98,7 @@ export class Associate extends ModalAction {
       { value: 'instance', label: t('Instance') },
       // { value: 'lb', label: t('Load Balancer') },
       // { value: 'router', label: t('Router') },
-      { value: 'port', label: t('Virtual Adapter') },
+      { value: 'port', label: t('Port') },
     ];
   }
 
@@ -241,7 +241,7 @@ export class Associate extends ModalAction {
     const ret = [
       {
         name: 'floatingIp',
-        label: t('Floating Ip'),
+        label: t('Floating IP'),
         type: 'label',
         iconType: 'floatingIp',
       },
@@ -280,17 +280,17 @@ export class Associate extends ModalAction {
               isMulti: false,
               filterParams: [
                 {
-                  label: t('Ip Address'),
+                  label: t('IP Address'),
                   name: 'name',
                 },
               ],
               columns: [
                 {
-                  title: t('Ip Address'),
+                  title: t('IP Address'),
                   dataIndex: 'name',
                 },
                 {
-                  title: t('Mac Address'),
+                  title: t('MAC Address'),
                   dataIndex: 'mac_address',
                 },
                 {
@@ -340,7 +340,7 @@ export class Associate extends ModalAction {
                   render: (value) => <ImageType type={value} title={value} />,
                 },
                 {
-                  title: t('Fixed IP'),
+                  title: t('Instance IP'),
                   dataIndex: 'fixed_addresses',
                   render: (fixed_addresses) =>
                     fixed_addresses.map((it) => (

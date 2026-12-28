@@ -25,6 +25,7 @@ import { qosEndpoint } from 'client/client/constants';
 import { projectTableOptions } from 'resources/keystone/project';
 import { isAdminPage } from 'utils';
 import { toJS } from 'mobx';
+import { checkPolicyRule } from 'resources/skyline/policy';
 
 export class Allocate extends ModalAction {
   static id = 'allocate';
@@ -80,9 +81,22 @@ export class Allocate extends ModalAction {
     const networks = await this.networkStore.pureFetchList({
       'router:external': true,
     });
-    this.setState({
-      networks,
-    });
+    this.setState(
+      {
+        networks,
+      },
+      () => {
+        if (networks && networks.length > 0) {
+          const firstId = networks[0].id;
+          if (this.formRef && this.formRef.current) {
+            this.formRef.current.setFieldsValue({
+              floating_network_id: firstId,
+            });
+          }
+          this.handleNetworkChange(firstId);
+        }
+      }
+    );
   }
 
   get messageHasItemName() {
@@ -248,6 +262,13 @@ export class Allocate extends ModalAction {
     );
   };
 
+  canSpecifyFloatingIp() {
+    return (
+      checkPolicyRule('create_floatingip') &&
+      checkPolicyRule('create_floatingip:floating_ip_address')
+    );
+  }
+
   get formItems() {
     const {
       networks,
@@ -283,7 +304,7 @@ export class Allocate extends ModalAction {
       },
       {
         name: 'subnet_id',
-        label: t('Owned Subnet'),
+        label: t('Subnet'),
         type: 'select',
         options: subnets,
         isWrappedValue: true,
@@ -323,8 +344,9 @@ export class Allocate extends ModalAction {
       },
       {
         name: 'floating_ip_address',
-        label: t('Floating IP Address'),
+        label: t('Floating IP'),
         hidden: !selectedSubnet || batchAllocate,
+        display: this.canSpecifyFloatingIp(),
         type: 'ip-input',
         version: selectedSubnet && (selectedSubnet.ip_version || 4),
       },

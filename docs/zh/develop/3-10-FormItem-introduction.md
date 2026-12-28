@@ -37,7 +37,7 @@
       ```javascript
       {
         name: 'availableZone',
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         type: 'select',
         placeholder: t('Please select'),
         isWrappedValue: true,
@@ -100,7 +100,7 @@
       ```javascript
       {
         name: 'instances',
-        label: t('instance'),
+        label: t('Instance'),
         type: 'input-number',
         labelCol: { span: 12 },
         colNum: 2,
@@ -141,7 +141,7 @@
       ```javascript
       {
         name: 'ipv6',
-        label: 'IPv6',
+        label: ('IPv6'),
         type: 'label',
         style: { marginBottom: 24 },
         content: (
@@ -261,7 +261,7 @@
 
       {
         name: 'availableZone',
-        label: t('Available Zone'),
+        label: t('Availability Zone'),
         type: 'select',
         placeholder: t('Please select'),
         isWrappedValue: true,
@@ -371,14 +371,14 @@
         header: (
           <div style={{ marginBottom: 8 }}>
             {t(
-              'The security group is similar to the firewall function and is used to set up network access control. '
-            )}
-            {t(' You can go to the console to ')}
+              'The security group is similar to the firewall function and is used to set up network access control.'
+            )}{' '}
+            {t('You can go to the console to')}{' '}
             <Link to="/network/security-group">
               {t('create a new security group')}&gt;{' '}
             </Link>
             {t(
-              'Note: The security group you use will act on all virtual adapters of the instance.'
+              'Note: The security group you use will act on all ports of the instance.'
             )}
           </div>
         ),
@@ -451,7 +451,7 @@
       ```javascript
       {
         name: 'min_disk',
-        label: t('Min System Disk(GB)'),
+        label: t('Min. System Disk (GB)'),
         type: 'input-int',
         min: 0,
         max: 500,
@@ -630,7 +630,7 @@
       ```javascript
       {
         name: 'ip',
-        label: t('Given IP'),
+        label: t('IP'),
         type: 'ip-input',
         required: ipType === 1,
         hidden: ipType !== 1,
@@ -687,7 +687,7 @@
             value: this.getSystemDisk(),
           },
           {
-            label: t('Available Zone'),
+            label: t('Availability Zone'),
             value: context.availableZone.label,
           },
           {
@@ -866,7 +866,7 @@
       ```javascript
       {
         name: 'fixed_ips',
-        label: t('Owned Subnet'),
+        label: t('Subnet'),
         type: 'ip-distributer',
         subnets: subnetDetails,
         hidden: !network_id,
@@ -884,7 +884,7 @@
       ```javascript
       {
         name: 'mac_address',
-        label: t('Mac Address'),
+        label: t('MAC Address'),
         wrapperCol: { span: 16 },
         type: 'mac-address',
         required: true,
@@ -901,7 +901,7 @@
       ```javascript
       {
         name: 'network_id',
-        label: t('Owned Network'),
+        label: t('Network'),
         type: 'network-select-table',
         onChange: this.handleOwnedNetworkChange,
         required: true,

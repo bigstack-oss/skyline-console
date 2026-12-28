@@ -54,7 +54,7 @@ export class QoSPolicyDetail extends Base {
         dataIndex: 'name',
       },
       {
-        title: t('Rule Numbers'),
+        title: t('Rules Number'),
         dataIndex: 'rules',
         render: (rules) => rules.length,
       },
@@ -64,7 +64,7 @@ export class QoSPolicyDetail extends Base {
         valueRender: 'toLocalTime',
       },
       {
-        title: t('Shared'),
+        title: t('Shared Policy'),
         dataIndex: 'shared',
         valueRender: 'yesNo',
       },
@@ -75,7 +75,7 @@ export class QoSPolicyDetail extends Base {
     ];
     if (this.isAdminPage) {
       ret.splice(3, 0, {
-        title: t('Owned Project'),
+        title: t('Project'),
         dataIndex: 'project_name',
       });
     }

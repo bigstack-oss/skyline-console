@@ -82,8 +82,8 @@ describe('The Volume Page', () => {
       .checkTableFirstRow(name)
       .goToDetail()
       .checkDetailName(name);
-    cy.clickDetailTab('Volume Backups', 'backup').clickDetailTab(
-      'Volume Snapshots',
+    cy.clickDetailTab('Backups', 'backup').clickDetailTab(
+      'Snapshots',
       'snapshot'
     );
     cy.goBackToList(listUrl);
@@ -102,7 +102,7 @@ describe('The Volume Page', () => {
 
     cy.tableSearchText(name)
       .goToDetail()
-      .clickDetailTab('Volume Snapshots')
+      .clickDetailTab('Snapshots')
       .tableSearchText(snapshotName)
       .checkTableFirstRow(snapshotName);
 

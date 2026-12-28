@@ -83,7 +83,7 @@ export class PortDetail extends Base {
   get detailInfos() {
     return [
       {
-        title: t('Name'),
+        title: t('Port Name'),
         dataIndex: 'name',
       },
       {
@@ -98,7 +98,7 @@ export class PortDetail extends Base {
         valueMap: networkStatus,
       },
       {
-        title: t('Owned Network'),
+        title: t('Network'),
         dataIndex: 'itemInList.network_name',
       },
       {
@@ -106,12 +106,12 @@ export class PortDetail extends Base {
         dataIndex: 'network_id',
       },
       {
-        title: t('Port Security Enabled'),
+        title: t('Port Security'),
         dataIndex: 'port_security_enabled',
         valueRender: 'yesNo',
       },
       {
-        title: t('Mac Address'),
+        title: t('MAC Address'),
         dataIndex: 'mac_address',
       },
       {

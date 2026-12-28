@@ -54,6 +54,8 @@ import ModifyTags from './ModifyTags';
 import { Monitor } from './Monitor';
 import { ResetState } from './ResetState';
 import { ModifyQoSPolicy } from './ModifyQoSPolicy';
+import Rescue from './Rescue';
+import Unrescue from './Unrescue';
 
 const statusActions = [
   StartAction,
@@ -68,6 +70,8 @@ const statusActions = [
   UnpauseAction,
   Shelve,
   Unshelve,
+  Rescue,
+  Unrescue,
 ];
 
 const resourceActions = [

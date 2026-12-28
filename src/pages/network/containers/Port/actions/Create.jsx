@@ -32,7 +32,7 @@ const portTypes =
 export class CreateAction extends ModalAction {
   static id = 'create-virtual-adapter';
 
-  static title = t('Create Virtual Adapter');
+  static title = t('Create Port');
 
   get qosEndpoint() {
     return qosEndpoint();
@@ -64,7 +64,7 @@ export class CreateAction extends ModalAction {
   };
 
   get name() {
-    return t('Create Virtual Adapter');
+    return t('Create Port');
   }
 
   static get modalSize() {
@@ -77,7 +77,7 @@ export class CreateAction extends ModalAction {
 
   get tips() {
     return t(
-      'Virtual adapter mainly used for binding instance and other operations, occupying the quota of the port.'
+      'Port mainly used for binding instance and other operations, occupying the quota of the port.'
     );
   }
 
@@ -222,7 +222,7 @@ export class CreateAction extends ModalAction {
     return [
       {
         name: 'name',
-        label: t('Name'),
+        label: t('Port Name'),
         type: 'input-name',
         required: true,
         withoutChinese: true,
@@ -244,14 +244,14 @@ export class CreateAction extends ModalAction {
       // },
       {
         name: 'network_id',
-        label: t('Owned Network'),
+        label: t('Network'),
         type: 'network-select-table',
         onChange: this.handleOwnedNetworkChange,
         required: true,
       },
       {
         name: 'fixed_ips',
-        label: t('Owned Subnet'),
+        label: t('Subnet'),
         type: 'ip-distributor',
         subnets: subnetDetails,
         hidden: !network_id,
@@ -259,7 +259,7 @@ export class CreateAction extends ModalAction {
       },
       {
         name: 'ipv6',
-        label: 'IPv6',
+        label: t('IPv6'),
         type: 'label',
         style: { marginBottom: 24 },
         content: (
@@ -274,14 +274,14 @@ export class CreateAction extends ModalAction {
       },
       {
         name: 'mac_address',
-        label: t('Mac Address'),
+        label: t('MAC Address'),
         wrapperCol: { span: 16 },
         required: true,
         type: 'mac-address',
       },
       // {
       //   name: 'qos_policy',
-      //   label: t('Qos Policy'),
+      //   label: t('QoS Policy'),
       //   type: 'radio',
       //   optionType: 'default',
       //   options: [{

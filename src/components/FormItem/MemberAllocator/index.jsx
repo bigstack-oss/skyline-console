@@ -43,7 +43,7 @@ const MemberAllocator = ({ componentProps, formItemProps }) => {
   return (
     <div style={{ padding: 20 }}>
       <Form.Item
-        label={t('select an existing port')}
+        label={t('Select An Existing Port')}
         wrapperCol={{
           xs: 18,
           xm: 12,
@@ -65,6 +65,10 @@ const MemberAllocator = ({ componentProps, formItemProps }) => {
             {
               title: t('Binding Instance'),
               dataIndex: 'server_name',
+            },
+            {
+              title: t('Instance Name'),
+              dataIndex: 'instance_name',
             },
             {
               title: t('IP'),
@@ -154,7 +158,7 @@ const MemberAllocator = ({ componentProps, formItemProps }) => {
               name: 'origin_data',
               options: [
                 {
-                  label: t('True'),
+                  label: t('Yes'),
                   key: true,
                 },
               ],
@@ -213,7 +217,7 @@ const MemberAllocator = ({ componentProps, formItemProps }) => {
                               paddingRight: 8,
                             }}
                           >
-                            {t('Weights')}
+                            {t('Weight')}
                           </div>
                         </Col>
                       </Row>
@@ -297,7 +301,7 @@ const MemberAllocator = ({ componentProps, formItemProps }) => {
         <Form.Item
           label={t('Add External Members')}
           extra={t(
-            'The ip of external members can be any, including the public network ip.'
+            'The IP of external members can be any, including the public network IP.'
           )}
         >
           <Button

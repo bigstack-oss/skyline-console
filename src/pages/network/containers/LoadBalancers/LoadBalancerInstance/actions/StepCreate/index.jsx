@@ -25,7 +25,7 @@ import HealthMonitorStep from '../../../StepCreateComponents/HealthMonitorStep';
 export class StepCreate extends StepAction {
   static id = 'lb-create';
 
-  static title = t('Create Loadbalancer');
+  static title = t('Create Load Balancer');
 
   static path = '/network/load-balancers/create';
 
@@ -41,7 +41,7 @@ export class StepCreate extends StepAction {
   }
 
   get name() {
-    return t('Create Loadbalancer');
+    return t('Create Load Balancer');
   }
 
   get listUrl() {
@@ -59,19 +59,19 @@ export class StepCreate extends StepAction {
         component: BaseStep,
       },
       {
-        title: t('Listener Detail'),
+        title: t('Listener Details'),
         component: ListenerStep,
       },
       {
-        title: t('Pool Detail'),
+        title: t('Pool Details'),
         component: PoolStep,
       },
       {
-        title: t('Member Detail'),
+        title: t('Member Details'),
         component: MemberStep,
       },
       {
-        title: t('Health Monitor Detail'),
+        title: t('Health Monitor Details'),
         component: HealthMonitorStep,
       },
     ];
@@ -95,6 +95,9 @@ export class StepCreate extends StepAction {
       pool_admin_state_up,
       monitor_admin_state_up,
       insert_headers,
+      flavor_id,
+      provider,
+      health_url_path,
       ...rest
     } = values;
     const data = {
@@ -108,6 +111,12 @@ export class StepCreate extends StepAction {
       data.vip_address = ip_address.ip;
     }
     data.admin_state_up = admin_state_enabled;
+    if (provider) {
+      data.provider = provider;
+    }
+    if (provider !== 'ovn' && flavor_id?.selectedRowKeys?.length) {
+      data.flavor_id = flavor_id.selectedRowKeys[0];
+    }
 
     const listenerData = {
       admin_state_up: listener_admin_state_up,
@@ -115,7 +124,7 @@ export class StepCreate extends StepAction {
     };
 
     const insertHeaders = getInsertHeadersValueFromForm(insert_headers);
-    if (insertHeaders) {
+    if (provider !== 'ovn' && insertHeaders) {
       listenerData.insert_headers = insertHeaders;
     }
 
@@ -141,7 +150,10 @@ export class StepCreate extends StepAction {
     }
 
     const poolData = { admin_state_up: pool_admin_state_up };
-    const healthMonitorData = { admin_state_up: monitor_admin_state_up };
+    const healthMonitorData = {
+      admin_state_up: monitor_admin_state_up,
+    };
+
     Object.keys(rest).forEach((i) => {
       if (i.indexOf('listener') === 0) {
         listenerData[i.replace('listener_', '')] = values[i];
@@ -153,7 +165,21 @@ export class StepCreate extends StepAction {
     });
 
     if (enableHealthMonitor) {
-      poolData.healthmonitor = healthMonitorData;
+      const healthMonitorPayload = { ...healthMonitorData };
+
+      // Only add url_path if provider is not OVN and type is not TCP or UDP-CONNECT
+      if (
+        provider !== 'ovn' &&
+        healthMonitorData.type !== 'TCP' &&
+        healthMonitorData.type !== 'UDP-CONNECT'
+      ) {
+        healthMonitorPayload.url_path =
+          health_url_path === '' || health_url_path == null
+            ? '/'
+            : health_url_path;
+      }
+
+      poolData.healthmonitor = healthMonitorPayload;
     }
     const {
       extMembers = [],
