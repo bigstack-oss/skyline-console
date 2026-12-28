@@ -674,8 +674,11 @@ export const isWindowsImage = (values) => {
   return false;
 };
 
-export const setServerPassword = (server, password) => {
+export const setServerPassword = (server, password, isWindows) => {
   server.adminPass = password;
+  // Instance metadata is readable in plain text, and only cloudbase-init reads
+  // the password from it.
+  if (!isWindows || !password) return;
   server.metadata = server.metadata || {};
   server.metadata.admin_pass = password;
 };

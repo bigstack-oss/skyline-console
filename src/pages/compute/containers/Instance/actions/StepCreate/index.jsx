@@ -840,7 +840,7 @@ export class StepCreate extends StepAction {
     if (loginType.value === 'keypair') {
       server.key_name = keypair.selectedRowKeys[0];
     } else {
-      setServerPassword(server, password);
+      setServerPassword(server, password, isWindowsImage(values));
     }
     if (count > 1) {
       server.min_count = count;
