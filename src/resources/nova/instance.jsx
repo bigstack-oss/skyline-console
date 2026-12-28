@@ -268,12 +268,12 @@ const onlyUserData =
   'Content-Transfer-Encoding: 7bit\n' +
   'Content-Disposition: attachment; filename="init-shell.txt" \n' +
   '\n' +
-  'USER_DATA | chpasswd --encrypted\n' +
+  'USER_DATA\n' +
   '\n' +
   '--===============2309984059743762475==--';
 
 export const getUserData = (password, userData, username = 'root') => {
-  const hashedPassword = hashPasswordForCloudInit(password);
+  const hashedPassword = password ? hashPasswordForCloudInit(password) : '';
 
   if (password && userData) {
     let str = passwordAndUserData.replace(/USER_PASSWORD/g, hashedPassword);
