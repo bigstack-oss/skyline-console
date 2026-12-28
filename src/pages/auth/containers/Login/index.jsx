@@ -39,7 +39,7 @@ export class Login extends Component {
   }
 
   componentDidMount() {
-    this.getDomains();
+    this.getUserDefaultDomain();
     this.getRegions();
     this.getSSO().then(() => {
       /**
@@ -55,8 +55,8 @@ export class Login extends Component {
     });
   }
 
-  async getDomains() {
-    await this.store.fetchDomainList();
+  async getUserDefaultDomain() {
+    await this.store.fetchUserDefaultDomain();
     this.updateDefaultValue();
   }
 
@@ -90,13 +90,6 @@ export class Login extends Component {
     const name =
       product_name[language] || t('Cloud Platform') || 'Cloud Platform';
     return t('Welcome to {name}', { name });
-  }
-
-  get domains() {
-    return (this.store.domains || []).map((it) => ({
-      label: it,
-      value: it,
-    }));
   }
 
   get regions() {
@@ -189,13 +182,14 @@ export class Login extends Component {
     };
 
     /**
-     * Auto-fill region and domain if there's only one available
+     * Auto-fill region if there's only one available, and the domain the
+     * server is configured with
      */
     if (this.regions.length === 1) {
       data.region = this.regions[0].value;
     }
-    if (this.domains.length === 1) {
-      data.domain = this.domains[0].value;
+    if (this.store.userDefaultDomain) {
+      data.domain = this.store.userDefaultDomain;
     }
     return data;
   }
@@ -229,10 +223,8 @@ export class Login extends Component {
     const domainItem = {
       name: 'domain',
       required: true,
-      message: t('Please select your Domain!'),
-      render: () => (
-        <CubeSelect placeholder={t('Select a domain')} options={this.domains} />
-      ),
+      message: t('Please input your Domain!'),
+      render: () => <CubeInput placeholder={t('Domain')} />,
     };
     const usernameItem = {
       name: 'username',
