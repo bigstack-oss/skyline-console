@@ -116,7 +116,7 @@ export class CreateVolume extends ModalAction {
       },
       {
         name: 'name',
-        label: t('Name'),
+        label: t('Volume Name'),
         type: 'input-name',
         placeholder: t('Please input name'),
         required: true,
@@ -135,7 +135,7 @@ export class CreateVolume extends ModalAction {
         label: t('Capacity (GiB)'),
         type: 'input-int',
         min: minSize,
-        extra: `${t('Min size')}: ${minSize}GiB`,
+        extra: `${t('Min. Size')}: ${minSize}GiB`,
         required: true,
         onChange: onVolumeSizeChange,
       },

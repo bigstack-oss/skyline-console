@@ -28,7 +28,7 @@ export class Zones extends Base {
   }
 
   get name() {
-    return t('dns zones');
+    return t('DNS Zones');
   }
 
   get actionConfigs() {

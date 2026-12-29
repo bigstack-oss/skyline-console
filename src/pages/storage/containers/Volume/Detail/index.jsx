@@ -95,12 +95,12 @@ export class VolumeDetail extends Base {
         component: BaseDetail,
       },
       {
-        title: t('Volume Backups'),
+        title: t('Backups'),
         key: 'backup',
         component: Backup,
       },
       {
-        title: t('Volume Snapshots'),
+        title: t('Snapshots'),
         key: 'snapshot',
         component: Snapshot,
       },

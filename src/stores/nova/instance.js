@@ -379,11 +379,34 @@ export class ServerStore extends Base {
   }
 
   @action
+  async reset({ id, state = 'active' }) {
+    const body = {
+      'os-resetState': {
+        state,
+      },
+    };
+    return this.operation({ body, id });
+  }
+
+  @action
   async forceDelete({ id }) {
     const body = {
       forceDelete: null,
     };
     return this.client.action(id, body);
+  }
+
+  @action
+  async rescue(id, rescue) {
+    return this.client.action(id, rescue);
+  }
+
+  @action
+  async unrescue({ id }) {
+    const body = {
+      unrescue: null,
+    };
+    return this.operation({ body, id });
   }
 
   @action

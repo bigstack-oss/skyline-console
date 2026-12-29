@@ -201,12 +201,12 @@ export class ParamSetting extends Base {
         return Promise.resolve();
       }
       if (!value || value.length === 0) {
-        return Promise.reject(t('Please set MUNA'));
+        return Promise.reject(t('Please set NUMA'));
       }
       const vcpus = getFieldValue('vcpus');
       const memoryGb = getFieldValue('memoryGb');
       if (!vcpus || !memoryGb) {
-        return Promise.reject(t('Please set CPU && Ram first.'));
+        return Promise.reject(t('Please set CPU and RAM first.'));
       }
       const ram = memoryGb * 1024;
       let totalCpu = 0;
@@ -219,14 +219,14 @@ export class ParamSetting extends Base {
       let error = t('Invalid: ');
       if (totalCpu !== vcpus) {
         error += t(
-          'CPU value is { cpu }, NUMA CPU value is { totalCpu }, need to be equal. ',
+          'CPU value is { cpu }, NUMA CPU value is { totalCpu }, need to be equal.',
           { cpu: vcpus, totalCpu }
         );
         hasError = true;
       }
       if (totalRam !== memoryGb * 1024) {
         error += t(
-          'Ram value is { ram }, NUMA RAM value is { totalRam }, need to be equal. ',
+          'RAM value is { ram }, NUMA RAM value is { totalRam }, need to be equal.',
           { ram, totalRam }
         );
         hasError = true;
@@ -316,7 +316,7 @@ export class ParamSetting extends Base {
       'The unit suffix must be one of the following: Kb(it), Kib(it), Mb(it), Mib(it), Gb(it), Gib(it), Tb(it), Tib(it), KB, KiB, MB, MiB, GB, GiB, TB, TiB. If the unit suffix is not provided, it is assumed to be KB.'
     );
     const pageSizePlaceholder = t(
-      'Please enter a memory page size, such as: 1024, 1024MiB'
+      'Please enter a memory page size, such as: 1024, 1024 MiB'
     );
 
     return [
@@ -350,14 +350,14 @@ export class ParamSetting extends Base {
       },
       {
         name: 'name',
-        label: t('Name'),
+        label: t('Flavor Name'),
         type: 'input-name',
         placeholder: t('Please input name'),
         required: true,
       },
       {
         name: 'vcpus',
-        label: t('CPU(Core)'),
+        label: t('vCPU (Cores)'),
         type: 'input-int',
         min: 1,
         extra: t(
@@ -367,7 +367,7 @@ export class ParamSetting extends Base {
       },
       {
         name: 'memoryGb',
-        label: t('Ram Size (GiB)'),
+        label: t('RAM Size (GiB)'),
         type: 'input-int',
         min: 1,
         required: true,
@@ -456,7 +456,7 @@ export class ParamSetting extends Base {
         required: isGpuComputeType,
         options: this.gpuTypes,
         tip: t(
-          'GPU pass-through will load GPU devices directly to the instance for use. VGPU is a GPU virtualization solution. GPU resources will be segmented and distributed to multiple instances for shared use.'
+          'GPU pass-through will load GPU devices directly to the instance for use. vGPU is a GPU virtualization solution. GPU resources will be segmented and distributed to multiple instances for shared use.'
         ),
       },
       {
@@ -552,7 +552,7 @@ export class ParamSetting extends Base {
       },
       {
         name: 'usbType',
-        label: t('Usb Controller'),
+        label: t('USB Controller'),
         type: 'select',
         hidden: !attachUsb,
         required: attachUsb,
@@ -560,7 +560,7 @@ export class ParamSetting extends Base {
       },
       {
         name: 'usbNumber',
-        label: t('Number of Usb Controller'),
+        label: t('Number of USB Controllers'),
         type: 'input-int',
         min: 1,
         hidden: !attachUsb,
@@ -568,7 +568,7 @@ export class ParamSetting extends Base {
       },
       {
         name: 'bare-metal-type',
-        label: t('BareMetal Parameters'),
+        label: t('Bare Metal Parameters'),
         type: 'title',
         hidden: !isBareMetal,
       },

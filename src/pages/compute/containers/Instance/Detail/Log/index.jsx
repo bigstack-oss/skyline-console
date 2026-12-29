@@ -30,19 +30,12 @@ export default function Log(props) {
   async function viewFullLog() {
     setLoading(true);
     const data = await globalInstanceLogStore.fetchLogs(props.detail.id, null);
-    const newWindow = window.open('console', '_blank');
-    const title = t('Console Log');
-    const htmlContent = `
-      <html>
-        <head>
-          <title>${title}</title>
-        </head>
-        <body>
-          <pre>${data.output}</pre>
-        </body>
-      </html>`;
-    newWindow.document.write(htmlContent);
-    newWindow.document.close();
+    const newWindow = window.open('', '_blank');
+    const { document: doc } = newWindow;
+    doc.title = t('Console Log');
+    const pre = doc.createElement('pre');
+    pre.textContent = data.output;
+    doc.body.appendChild(pre);
     setLoading(false);
   }
 

@@ -24,6 +24,7 @@ import UnlockSvgIcon from 'asset/cube/monochrome/unlock.svg';
 import { isEmpty } from 'lodash';
 import { openSearchApi } from 'src/apis/openSearchApi';
 import { dataCenterStore } from 'src/stores/datacenters/DataCenterStore';
+import { sha512 } from 'sha512-crypt-ts';
 
 const lockIcon = (
   <Tooltip
@@ -174,6 +175,9 @@ export const isShutOff = (item) => checkStatus(['shutoff'], item);
 
 export const isActive = (item) => checkStatus(['active'], item);
 
+export const isActiveOrRescue = (item) =>
+  checkStatus(['active', 'rescue'], item);
+
 export const isStopped = (item) => checkStatus(['stopped'], item);
 
 export const isPaused = (item) => checkStatus(['paused'], item);
@@ -217,7 +221,7 @@ const passwordAndUserData =
   'Content-Disposition: attachment; filename="passwd-script.txt" \n' +
   '\n' +
   '#!/bin/sh\n' +
-  "echo 'USER_NAME:USER_PASSWORD' | chpasswd\n" +
+  "echo 'USER_NAME:USER_PASSWORD' | chpasswd  --encrypted \n" +
   '\n' +
   '--===============2309984059743762475==\n' +
   'Content-Type: text/x-shellscript; charset="us-ascii" \n' +
@@ -250,7 +254,7 @@ const onlyPassword =
   'Content-Disposition: attachment; filename="passwd-script.txt" \n' +
   '\n' +
   '#!/bin/sh\n' +
-  "echo 'USER_NAME:USER_PASSWORD' | chpasswd\n" +
+  "echo 'USER_NAME:USER_PASSWORD' | chpasswd --encrypted \n" +
   '\n' +
   '--===============2309984059743762475==--';
 
@@ -269,13 +273,15 @@ const onlyUserData =
   '--===============2309984059743762475==--';
 
 export const getUserData = (password, userData, username = 'root') => {
+  const hashedPassword = password ? hashPasswordForCloudInit(password) : '';
+
   if (password && userData) {
-    let str = passwordAndUserData.replace(/USER_PASSWORD/g, password);
+    let str = passwordAndUserData.replace(/USER_PASSWORD/g, hashedPassword);
     str = str.replace(/USER_NAME/g, username);
     return str.replace(/USER_DATA/g, userData);
   }
   if (password) {
-    const str = onlyPassword.replace(/USER_PASSWORD/g, password);
+    const str = onlyPassword.replace(/USER_PASSWORD/g, hashedPassword);
     return str.replace(/USER_NAME/g, username);
   }
   return onlyUserData.replace(/USER_DATA/g, userData);
@@ -622,4 +628,46 @@ export const isBootFromVolume = (item) => {
     return !originData.image;
   }
   return !item.image;
+};
+
+export const hashPasswordForCloudInit = (password) => {
+  const hashedPassword = sha512.crypt(password, randomSalt());
+  return hashedPassword;
+};
+const randomSalt = () => {
+  const alphabet =
+    '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ./';
+  const length = 8 + Math.random() * 8;
+  let result = '';
+  for (let i = length; i > 0; --i) {
+    result += alphabet[Math.floor(Math.random() * alphabet.length)];
+  }
+  return result;
+};
+
+export const isWindowsImage = (values) => {
+  const { source = {}, image = {}, bootableVolume = {}, instanceSnapshot = {} } = values;
+  const { value: sourceValue } = source;
+  if (sourceValue === 'image') {
+    return image.selectedRows?.[0]?.os_distro === 'windows';
+  }
+  if (sourceValue === 'bootableVolume') {
+    const volMeta =
+      bootableVolume.selectedRows?.[0]?.origin_data?.volume_image_metadata ||
+      bootableVolume.selectedRows?.[0]?.volume_image_metadata;
+    return volMeta?.os_distro === 'windows';
+  }
+  if (sourceValue === 'instanceSnapshot') {
+    return instanceSnapshot.selectedRows?.[0]?.os_distro === 'windows';
+  }
+  return false;
+};
+
+export const setServerPassword = (server, password, isWindows) => {
+  server.adminPass = password;
+  // Instance metadata is readable in plain text, and only cloudbase-init reads
+  // the password from it.
+  if (!isWindows || !password) return;
+  server.metadata = server.metadata || {};
+  server.metadata.admin_pass = password;
 };

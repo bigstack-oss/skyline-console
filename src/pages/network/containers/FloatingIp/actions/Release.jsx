@@ -117,7 +117,7 @@ export default class Release extends ConfirmAction {
         <p>
           {' '}
           {this.unescape(
-            t('Are you sure to {action} (instance: {name})?', {
+            t('Are you sure to {action} Floating IP: {name}?', {
               action: this.actionNameDisplay || this.title,
               name,
             })
@@ -132,7 +132,7 @@ export default class Release extends ConfirmAction {
     const { forceRelease, ...other } = item;
     if (this.hasCheckBox && !forceRelease) {
       const msg = t(
-        'Floating ip has already been associate, Please check Force release'
+        'Floating IP has already been associate, Please check Force release.'
       );
       return Promise.reject(msg);
     }

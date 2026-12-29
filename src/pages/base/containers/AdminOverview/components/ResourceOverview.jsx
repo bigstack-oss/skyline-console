@@ -69,14 +69,14 @@ export const smallCard = [
 ];
 
 const instanceColors = {
-  active: { color: globalCSS.successColor, text: t('Active Status') },
+  active: { color: globalCSS.successColor, text: t('Active') },
   error: { color: globalCSS.errorColor, text: t('Error') },
   shutoff: { color: '#D7D9E7', text: t('Shutoff') },
   other: { color: globalCSS.warnLightColor, text: t('Others') },
 };
 
 const volumeColors = {
-  active: { color: globalCSS.successColor, text: t('Attaching') },
+  active: { color: globalCSS.successColor, text: t('Attached') },
   error: { color: globalCSS.errorColor, text: t('Error') },
   available: { color: '#D7D9E7', text: t('Unattached') },
   other: { color: globalCSS.warnLightColor, text: t('Others') },

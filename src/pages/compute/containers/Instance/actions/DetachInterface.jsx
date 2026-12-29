@@ -68,10 +68,9 @@ export class DetachInterface extends ModalAction {
 
   get defaultValue() {
     const { name } = this.item;
-    const value = {
+    return {
       instance: name,
     };
-    return value;
   }
 
   static policy = 'os_compute_api:os-attach-interfaces:delete';
@@ -102,13 +101,13 @@ export class DetachInterface extends ModalAction {
         isMulti: true,
         filterParams: [
           {
-            label: t('Ip Address'),
+            label: t('IP Address'),
             name: 'name',
           },
         ],
         columns: [
           {
-            title: t('Ip Address'),
+            title: t('IP Address'),
             dataIndex: 'fixed_ips',
             render: (value) =>
               value.map((item) => (
@@ -121,7 +120,7 @@ export class DetachInterface extends ModalAction {
             valueMap: portStatus,
           },
           {
-            title: t('Mac Address'),
+            title: t('MAC Address'),
             dataIndex: 'mac_addr',
           },
         ],

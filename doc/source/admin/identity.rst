@@ -1,5 +1,5 @@
 Manage projects, users and roles (Identity tab)
-================================================
+===============================================
 
 OpenStack administrators can create projects, create accounts for new users
 and create roles.
@@ -52,7 +52,7 @@ Edit a role
    A message indicates whether the action was successful.
 
 Delete a role
---------------
+-------------
 
 #. Log into the OpenStack Dashboard as the Admin user.
 
@@ -77,7 +77,7 @@ Add a new project
 
 #. In the :guilabel:`Create Project` dialog box, enter the Project
    :guilabel:`Name`, :guilabel:`Description`, :guilabel:`Status`
-   and :guilabel:`Affiliated Domain`.
+   and :guilabel:`Domain`.
 
 #. Click :guilabel:`OK`.
 
@@ -117,11 +117,11 @@ Update a project
    .. note::
 
       You can enable or disable the project by using the :guilabel:`Enable` or
-      :guilabel:`Forbidden` options available in the :guilabel:`More` dropdown
+      :guilabel:`Disable` options available in the :guilabel:`More` dropdown
       list.
 
 Add a new user
----------------
+--------------
 
 #. Log into the OpenStack Dashboard as the Admin user.
 
@@ -141,7 +141,7 @@ Add a new user
    The new user is now displayed in the :guilabel:`Users` list.
 
 Delete a user
---------------
+-------------
 
 #. Log into the OpenStack Dashboard as the Admin user.
 
@@ -175,5 +175,5 @@ Update a user
    .. note::
 
       You can enable or disable the user by using the :guilabel:`Enable` or
-      :guilabel:`Forbidden` options available in the :guilabel:`More` dropdown
+      :guilabel:`Disable` options available in the :guilabel:`More` dropdown
       list.

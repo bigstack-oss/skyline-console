@@ -235,6 +235,27 @@ describe('StepCreate ISO install (cubecos#2294)', () => {
   });
 });
 
+describe('StepCreate login password', () => {
+  const serverFor = (image) =>
+    createStep().getSubmitData(formValues(image)).server;
+
+  it('keeps the password of a Linux instance out of the metadata', () => {
+    const server = serverFor({ ...qcow2, os_distro: 'ubuntu' });
+    expect(server.adminPass).toBe('secret');
+    expect(server.metadata).toBeUndefined();
+    const userData = atob(server.user_data);
+    expect(userData).toContain('chpasswd --encrypted');
+    expect(userData).not.toContain('secret');
+  });
+
+  it('gives cloudbase-init the password of a Windows instance', () => {
+    const server = serverFor({ ...qcow2, os_distro: 'windows' });
+    expect(server.adminPass).toBe('secret');
+    expect(server.metadata).toEqual({ admin_pass: 'secret' });
+    expect(server.user_data).toBeUndefined();
+  });
+});
+
 describe('StepCreate submit errors (cubecos#2294)', () => {
   beforeEach(() => jest.clearAllMocks());
 

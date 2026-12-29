@@ -17,7 +17,7 @@ Create a key pair
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Key Pairs` category.
 
 #. Click :guilabel:`Create Keypair`.
@@ -26,7 +26,7 @@ Create a key pair
    :guilabel:`Create Type` options:
 
    * :guilabel:`Create Keypair`: If you choose this option, enter a
-     :guilabel:`Name`.
+     :guilabel:`Keypair Name`.
 
    * :guilabel:`Import Keypair`: If you choose this option, a new field for
      :guilabel:`Public Key` displays. Enter the :guilabel:`Name` of your key
@@ -43,14 +43,14 @@ Launch an instance
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Instances` category.
 
 #. Click :guilabel:`Create Instance`.
 
 #. On the :guilabel:`Create Instance` page, enter the instance values.
 
-   :guilabel:`Available Zone`: The availability zone from which to launch the server.
+   :guilabel:`Availability Zone`: The availability zone from which to launch the server.
 
    :guilabel:`Specification`: Select a flavor for your server instance.
 
@@ -80,9 +80,9 @@ Launch an instance
    the instance network config.
 
    :guilabel:`Networks`: Add a network to the instance. If you specify the networks,
-   :guilabel:`Virtual LAN` and :guilabel:`Security Group` are required fields.
+   :guilabel:`Virtual Interface` and :guilabel:`Security Group` are required fields.
 
-   :guilabel:`Virtual LAN`: Specify a subnet of the network and assign fixed IP
+   :guilabel:`Virtual Interface`: Specify a subnet of the network and assign fixed IP
    address automatically or manually for the instance.
 
    :guilabel:`Security Group`: Security groups are a kind of cloud firewall that
@@ -115,13 +115,13 @@ Launch an instance
    to get the final display result.
 
 Create an instance snapshot
-----------------------------
+---------------------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Instances` category.
 
 #. Select an instance to create a snapshot from it.
@@ -136,13 +136,13 @@ Create an instance snapshot
    The dashboard shows the new instance snapshot in :guilabel:`Instance Snapshots` tab.
 
 Control the state of an instance
----------------------------------
+--------------------------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Instances` category.
 
 #. Select the instance for which you want to change the state.
@@ -150,28 +150,28 @@ Control the state of an instance
 #. In the :guilabel:`Action` column of the instance, click
    :guilabel:`Instance Status` and select the status.
 
-Allocate a floating IP address to an instance
-----------------------------------------------
+Allocate a floating IP to an instance
+-------------------------------------
 
 #. Log in to the dashboard.
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Instances` category.
 
 #. In the :guilabel:`Action` column, select :guilabel:`Related Resources`
    and click :guilabel:`Associate Floating IP`.
 
 #. In the :guilabel:`Associate Floating IP` dialog box, select
-   :guilabel:`Instance IP` and :guilabel:`Floating Ip Address`.
+   :guilabel:`Instance IP` and :guilabel:`Floating IP`.
 
 #. Click :guilabel:`OK`.
 
 .. note::
 
-   To disassociate an IP address from an instance, click the
-   :guilabel:`Disassociate Floating Ip` button.
+   To disassociate an IP from an instance, click the
+   :guilabel:`Disassociate Floating IP` button.
 
 Upload an image
 ---------------
@@ -184,7 +184,7 @@ For information about creating image files, see the
 
 #. Select the appropriate project from the Switch Project menu at the top left.
 
-#. On the :guilabel:`Console` page, open the :guilabel:`Compute` tab and
+#. On the :guilabel:`Project` page, open the :guilabel:`Compute` tab and
    click :guilabel:`Images` category.
 
 #. Click :guilabel:`Create Image`.
@@ -209,13 +209,13 @@ For information about creating image files, see the
    :guilabel:`OS Admin`: The administrator name of image operating system.
    in general, administrator for Windows, root for Linux.
 
-   :guilabel:`Min System Disk (GiB)`: Amount of disk space in GB that is
+   :guilabel:`Min. System Disk (GiB)`: Amount of disk space in GB that is
    required to boot the image.
 
-   :guilabel:`Min Memory (GiB)`: Amount of Memory in GB that is required
+   :guilabel:`Min. Memory (GiB)`: Amount of Memory in GB that is required
    to boot the image.
 
-   :guilabel:`Protected`: Image protection for deletion.
+   :guilabel:`Protection`: Image protection for deletion.
 
    :guilabel:`Usage Type`: Select usage type (for example, Common Server)
    for the image.

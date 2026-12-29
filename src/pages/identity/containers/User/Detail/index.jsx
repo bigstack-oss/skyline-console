@@ -70,7 +70,7 @@ export class UserDetail extends Base {
       //   dataIndex: 'groupCount',
       // },
       {
-        title: t('Affiliated Domain'),
+        title: t('Domain'),
         dataIndex: 'domainName',
       },
       {
@@ -84,7 +84,7 @@ export class UserDetail extends Base {
         render: (email) => email || '-',
       },
       {
-        title: t('phone'),
+        title: t('Phone'),
         dataIndex: 'phone',
       },
       {

@@ -79,7 +79,7 @@ export const shareAccessType = {
   ip: t('IP'),
   cert: t('Cert'),
   user: t('User'),
-  cephx: t('Cephx'),
+  cephx: t('CephX'),
 };
 
 // deal with quota

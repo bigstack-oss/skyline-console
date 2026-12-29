@@ -49,7 +49,7 @@ export const getQosPolicyColumns = ({ self, all = false }) => {
       sorter: false,
     },
     {
-      title: t('Shared'),
+      title: t('Shared Policy'),
       dataIndex: 'shared',
       valueRender: 'yesNo',
       width: 80,

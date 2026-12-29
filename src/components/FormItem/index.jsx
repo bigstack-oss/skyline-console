@@ -60,6 +60,7 @@ import TabSelectTable from './TabSelectTable';
 import TreeSelect from './TreeSelect';
 import SelectWithInput from './SelectWithInput';
 import InternationalPhoneNumberInput from './InternationalPhoneNumberInput';
+import Loading from './Loading';
 // import styles from './index.less';
 
 export const type2component = {
@@ -107,6 +108,7 @@ export const type2component = {
   'tree-select': TreeSelect,
   'select-input': SelectWithInput,
   phone: InternationalPhoneNumberInput,
+  loading: Loading,
 };
 
 export default class FormItem extends React.Component {
@@ -127,6 +129,10 @@ export default class FormItem extends React.Component {
     dependencies: PropTypes.array,
     formref: PropTypes.object,
     hasRequiredCheck: PropTypes.bool,
+    validateTrigger: PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.arrayOf(PropTypes.string),
+    ]),
   };
 
   static defaultProps = {
@@ -198,6 +204,7 @@ export default class FormItem extends React.Component {
       wrapperCol,
       tip,
       dependencies,
+      validateTrigger,
     } = this.props;
     const base = {
       name,
@@ -211,6 +218,9 @@ export default class FormItem extends React.Component {
       wrapperCol,
       rules: this.getRules(),
     };
+    if (validateTrigger !== undefined) {
+      base.validateTrigger = validateTrigger;
+    }
     if (dependencies && dependencies.length > 0) {
       base.dependencies = dependencies;
     }
