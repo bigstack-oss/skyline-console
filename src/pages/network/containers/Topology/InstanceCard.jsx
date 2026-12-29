@@ -62,7 +62,7 @@ export default class InstanceCard extends NodeCard {
         stringify: (_, record) => record.image_name,
       },
       {
-        title: t('Instance IP'),
+        title: t('Fixed IP'),
         dataIndex: 'fixed_addresses',
         isHideable: true,
         width: 120,

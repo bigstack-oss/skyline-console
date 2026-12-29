@@ -232,7 +232,7 @@ export class Create extends FormAction {
 
   async getVolumeTypes() {
     const [types, clusterDefault] = await Promise.all([
-      this.volumeTypeStore.fetchList({ showQoS: true }),
+      this.volumeTypeStore.fetchList(),
       this.volumeTypeStore.fetchDefaultVolumeType(),
     ]);
     const defaultType = getPreferredVolumeType(types, clusterDefault);
@@ -270,17 +270,7 @@ export class Create extends FormAction {
   };
 
   get systemTabs() {
-    const data = this.imageStore.list.data || [];
-    const availableImages = data
-      .filter((it) => it.status === 'active')
-      .map((it) => ({
-        ...it,
-        key: it.id,
-      }));
-    const tabs = getImageSystemTabs() || [];
-    return tabs.filter((tab) => {
-      return availableImages.some((image) => getImageOS(image) === tab.value);
-    });
+    return getImageSystemTabs();
   }
 
   getVolumeTypeExtra() {
@@ -445,7 +435,7 @@ export class Create extends FormAction {
         ],
         columns: getImageColumns(this),
         tabs: this.systemTabs,
-        defaultTabValue: this.systemTabs[0]?.value,
+        defaultTabValue: this.systemTabs[0].value,
         selectedLabel: t('Image'),
         onTabChange: this.onImageTabChange,
       },

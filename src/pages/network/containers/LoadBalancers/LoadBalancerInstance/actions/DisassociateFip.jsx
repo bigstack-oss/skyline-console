@@ -29,7 +29,7 @@ export default class DisassociateFIP extends ConfirmAction {
   }
 
   get actionName() {
-    return t('Disassociate Floating IP');
+    return t('disassociate floating ip');
   }
 
   policy = 'update_floatingip';

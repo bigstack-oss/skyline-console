@@ -63,11 +63,11 @@ export class ListenerDetail extends Base {
         valueMap: provisioningStatusCodes,
       },
       {
-        title: t('Connection Limit'),
+        title: t('Max connect'),
         dataIndex: 'connection_limit',
       },
       {
-        title: t('Admin Status'),
+        title: t('Admin State Up'),
         dataIndex: 'admin_state_up',
         render: (value) => (value ? t('On') : t('Off')),
       },

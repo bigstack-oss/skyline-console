@@ -60,11 +60,11 @@ export class BaseDetail extends Base {
             content: protocol || '-',
           },
           {
-            label: t('Algorithm'),
+            label: t('LB Algorithm'),
             content: algorithmDict[lb_algorithm] || lb_algorithm || '-',
           },
           {
-            label: t('Admin State'),
+            label: t('Admin State Up'),
             content: admin_state_up ? t('On') : t('Off'),
           },
           {
@@ -85,11 +85,10 @@ export class BaseDetail extends Base {
 
   get healthMonitor() {
     const healthMonitor = this.detailData.healthMonitor || {};
-    const { type, delay, timeout, max_retries, admin_state_up, url_path } =
-      healthMonitor;
+    const { type, delay, timeout, max_retries, admin_state_up } = healthMonitor;
     const options = [
       {
-        label: t('Health Monitor Enabled'),
+        label: t('Enable Health Monitor'),
         content: !isEmpty(healthMonitor) ? t('Yes') : t('No'),
       },
     ];
@@ -101,11 +100,11 @@ export class BaseDetail extends Base {
             content: type,
           },
           {
-            label: t('Delay Interval (s)'),
+            label: t('Delay Interval(s)'),
             content: delay,
           },
           {
-            label: t('Timeout (s)'),
+            label: t('Timeout(s)'),
             content: timeout,
           },
           {
@@ -113,12 +112,8 @@ export class BaseDetail extends Base {
             content: max_retries,
           },
           {
-            label: t('Admin State'),
+            label: t('Admin State Up'),
             content: admin_state_up ? t('On') : t('Off'),
-          },
-          {
-            label: t('Monitoring URL'),
-            content: url_path || '/',
           },
         ]
       );

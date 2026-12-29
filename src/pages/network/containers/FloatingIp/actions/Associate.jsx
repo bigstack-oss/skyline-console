@@ -340,7 +340,7 @@ export class Associate extends ModalAction {
                   render: (value) => <ImageType type={value} title={value} />,
                 },
                 {
-                  title: t('Instance IP'),
+                  title: t('Fixed IP'),
                   dataIndex: 'fixed_addresses',
                   render: (fixed_addresses) =>
                     fixed_addresses.map((it) => (

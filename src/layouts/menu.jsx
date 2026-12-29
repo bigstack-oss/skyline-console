@@ -18,7 +18,6 @@ import storagePageIcon from 'asset/cube/monochrome/database.svg';
 import networksPageIcon from 'asset/cube/monochrome/networking.svg';
 import fileSharePageIcon from 'asset/cube/monochrome/file.svg';
 import orchestrationPageIcon from 'asset/cube/monochrome/integration.svg';
-import keyManagerPageIcon from 'asset/cube/monochrome/lock.svg';
 
 const renderMenu = (t) => {
   if (!t) {
@@ -353,7 +352,7 @@ const renderMenu = (t) => {
           children: [
             {
               path: /^\/network\/floatingip\/detail\/.[^/]+$/,
-              name: t('Floating IP Detail'),
+              name: t('Floating Ip Detail'),
               key: 'fipDetail',
               level: 2,
               routePath: '/network/floatingip/detail/:id',
@@ -376,7 +375,7 @@ const renderMenu = (t) => {
           children: [
             {
               path: '/network/load-balancers/create',
-              name: t('Create Load Balancer'),
+              name: t('Create Loadbalancer'),
               key: 'lbCreate',
               level: 2,
             },
@@ -389,7 +388,7 @@ const renderMenu = (t) => {
             },
             {
               path: /^\/network\/load-balancers\/.[^/]+\/listener\/.[^/]+$/,
-              name: t('Listener Details'),
+              name: t('Listener Detail'),
               key: 'lbListenerDetail',
               level: 2,
               routePath: '/network/load-balancers/:loadBalancerId/listener/:id',
@@ -615,30 +614,6 @@ const renderMenu = (t) => {
               key: 'shareGroupDetail',
               level: 2,
               routePath: '/share/share-group/detail/:id',
-            },
-          ],
-        },
-      ],
-    },
-    {
-      path: '/key-manager',
-      name: t('Key Manager'),
-      key: 'keyManager',
-      endpoints: 'barbican',
-      icon: keyManagerPageIcon,
-      children: [
-        {
-          path: '/key-manager/secret',
-          name: t('Secrets'),
-          key: 'keyManagerSecret',
-          level: 1,
-          children: [
-            {
-              path: /^\/key-manager\/secret\/detail\/.[^/]+$/,
-              name: t('Secret Detail'),
-              key: 'secretDetail',
-              level: 2,
-              routePath: '/key-manager/secret/detail/:id',
             },
           ],
         },

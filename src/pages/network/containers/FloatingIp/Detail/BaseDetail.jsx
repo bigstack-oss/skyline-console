@@ -52,7 +52,7 @@ export class BaseDetail extends Base {
   get baseInfoCard() {
     const options = [
       {
-        label: t('Instance IP'),
+        label: t('Fixed IP'),
         dataIndex: 'fixed_ip_address',
       },
       {

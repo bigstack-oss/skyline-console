@@ -465,10 +465,10 @@ export class ServerStore extends Base {
   }
 
   @action
-  async rebuild({ id, imageRef }) {
+  async rebuild({ id, image }) {
     const body = {
       rebuild: {
-        imageRef,
+        imageRef: image,
       },
     };
     return this.operation({ body, id });

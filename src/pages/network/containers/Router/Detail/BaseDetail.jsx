@@ -15,67 +15,15 @@
 import React from 'react';
 import { inject, observer } from 'mobx-react';
 import Base from 'containers/BaseDetail';
-import { Table } from 'antd';
 
 export class BaseDetail extends Base {
-  get isLoading() {
-    return false;
-  }
-
   get leftCards() {
-    return [this.aZoneCard, this.externalNetInfo];
+    const cards = [this.aZoneCard];
+    return cards;
   }
 
   get rightCards() {
-    if (!this.isAdminPage) return [];
-    if (this.detailData?.l3Agents === null) return [];
-    return [this.agentCard];
-  }
-
-  get agentCard() {
-    const agents = this.detailData?.l3Agents;
-    if (agents === null) return null;
-
-    const title = t('L3 Agent');
-    const options = [
-      {
-        content: this.agentContent(agents || []),
-      },
-    ];
-
-    return {
-      title,
-      options,
-      labelCol: 0,
-    };
-  }
-
-  agentContent(items) {
-    const columns = [
-      {
-        title: t('Host'),
-        dataIndex: 'host',
-      },
-      {
-        title: t('ID'),
-        dataIndex: 'id',
-      },
-      {
-        title: t('High Availability Status'),
-        dataIndex: 'ha_state',
-        render: (value) => value || '-',
-      },
-    ];
-
-    return (
-      <Table
-        columns={columns}
-        size="middle"
-        dataSource={items}
-        pagination={false}
-        rowKey="id"
-      />
-    );
+    return [this.externalNetInfo];
   }
 
   get externalNetInfo() {
@@ -94,7 +42,7 @@ export class BaseDetail extends Base {
         valueRender: 'yesNo',
       },
       {
-        label: t('External IPs'),
+        label: t('External Fixed IPs'),
         dataIndex: 'external_gateway_info.external_fixed_ips',
         render: (value) => {
           if (!value || value.length === 0) {
@@ -102,23 +50,22 @@ export class BaseDetail extends Base {
           }
           return value.map((item, index) => (
             <div key={`ip-${index}`}>
-              <ul style={{ paddingLeft: '12px' }}>
-                <li>
-                  <b>{t('Subnet ID')}</b>: {item.subnet_id}
-                </li>
-                <li>
-                  <b>{t('IP Address')}</b>: {item.ip_address}
-                </li>
-              </ul>
+              <div key={item.subnet_id}>
+                <b>{t('Subnet ID')}</b>: {item.subnet_id}
+              </div>
+              <div key={item.ip_address}>
+                <b>{t('IP Address')}</b>: {item.ip_address}
+              </div>
+              <div style={{ marginBottom: '8px' }} />
             </div>
           ));
         },
       },
     ];
-
     return {
-      title: t('Network Info'),
+      title: t('External Network Info'),
       options,
+      labelCol: 4,
     };
   }
 
@@ -135,12 +82,9 @@ export class BaseDetail extends Base {
         render: (value) => (value || []).join(',') || '-',
       },
     ];
-
     return {
       title: t('Availability Zone Info'),
       options,
-      labelCol: 12,
-      contentCol: 12,
     };
   }
 }

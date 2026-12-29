@@ -29,7 +29,7 @@ export class GlobalHeaderRight extends Component {
     return isUserCenterPage;
   }
 
-  renderProject() {
+  renderConsole() {
     if (this.isAdminPage || this.isUserCenterPage) {
       return (
         <Button
@@ -37,7 +37,7 @@ export class GlobalHeaderRight extends Component {
           href="/base/overview"
           className={styles['single-link']}
         >
-          {t('Project')}
+          {t('Console')}
         </Button>
       );
     }
@@ -72,7 +72,7 @@ export class GlobalHeaderRight extends Component {
     return (
       <div className={styles.right}>
         {this.renderExtraLink()}
-        {this.renderProject()}
+        {this.renderConsole()}
         {this.renderAdministrator()}
         {this.renderExtra()}
         <Avatar menu />

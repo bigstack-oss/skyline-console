@@ -28,7 +28,6 @@ export class DetachInterface extends ModalAction {
     this.store = new ServerStore();
     this.getPorts();
     this.state.portLoading = true;
-    this.state.autoSelectInterface = null;
   }
 
   get name() {
@@ -65,19 +64,6 @@ export class DetachInterface extends ModalAction {
     this.setState({
       portLoading: false,
     });
-
-    if (this.ports && this.ports.length === 1) {
-      const [{ id }] = this.ports;
-      const selected = { selectedRowKeys: [id] };
-
-      this.setState({ autoSelectInterface: selected }, () => {
-        const setForm = () =>
-          this.formRef?.current?.setFieldsValue({ interfaces: selected });
-        if (!setForm()) {
-          Promise.resolve().then(setForm);
-        }
-      });
-    }
   }
 
   get defaultValue() {
@@ -97,7 +83,7 @@ export class DetachInterface extends ModalAction {
     );
 
   get formItems() {
-    const { portLoading, autoSelectInterface } = this.state;
+    const { portLoading } = this.state;
     return [
       {
         name: 'instance',
@@ -113,7 +99,6 @@ export class DetachInterface extends ModalAction {
         data: this.ports,
         isLoading: portLoading,
         isMulti: true,
-        initValue: autoSelectInterface || {},
         filterParams: [
           {
             label: t('IP Address'),

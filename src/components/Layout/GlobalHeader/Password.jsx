@@ -50,20 +50,20 @@ export class Password extends ModalAction {
       },
       {
         name: 'oldPassword',
-        label: t('Your existing password'),
+        label: t('Original Password'),
         type: 'input-password',
         required: true,
       },
       {
         name: 'password',
-        label: t('New password'),
+        label: t('Password'),
         type: 'input-password',
         required: true,
         otherRule: getPasswordOtherRule('password', 'user'),
       },
       {
         name: 'confirmPassword',
-        label: t('Confirm new password'),
+        label: t('Confirm Password'),
         dependencies: ['password'],
         type: 'input-password',
         required: true,

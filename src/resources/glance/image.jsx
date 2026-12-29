@@ -42,12 +42,10 @@ export const imageOS = {
   fedora: t('Fedora'),
   windows: t('Windows'),
   debian: t('Debian'),
-  almalinux: t('AlmaLinux'),
-  rocky: t('Rocky'),
-  rhel: t('Red Hat'),
-  oraclelinux: t('Oracle Linux'),
-  arch: t('Arch Linux'),
+  coreos: t('CoreOS'),
+  arch: t('Arch'),
   freebsd: t('FreeBSD'),
+  rocky: t('Rocky'),
   others: t('Others'),
 };
 
@@ -62,14 +60,14 @@ export const imageUsage = {
 };
 
 export const imageFormatsConsole = {
-  raw: t('RAW'),
-  qcow2: t('QCOW2'),
-  iso: t('ISO'),
+  raw: t('RAW - Raw disk image format'),
+  qcow2: t('QCOW2 - QEMU image format'),
+  iso: t('ISO - Optical disc image format'),
 };
 
 export const volumeCreateImageTypes = {
-  raw: t('RAW'),
-  qcow2: t('QCOW2'),
+  raw: t('RAW - Raw disk image format'),
+  qcow2: t('QCOW2 - QEMU image format'),
 };
 
 export const imageContainerFormats = {
@@ -78,12 +76,12 @@ export const imageContainerFormats = {
 };
 
 export const imageFormatsAdmin = {
-  aki: t('AKI'),
-  ari: t('ARI'),
-  ami: t('AMI'),
-  vdi: t('VDI'),
-  vhd: t('VHD'),
-  vmdk: t('VMDK'),
+  aki: t('AKI - Amazon kernel image format'),
+  ari: t('ARI - Amazon ramdisk image format'),
+  ami: t('AMI - Amazon server image format'),
+  vdi: t('VDI - VirtualBox compatible image format'),
+  vhd: t('VHD - VirtualPC compatible image format'),
+  vmdk: t('VMDK - Hyper-V compatible image format'),
 };
 export const imageFormats = {
   ...imageFormatsConsole,
@@ -165,16 +163,18 @@ export const getImageSystemTabs = () => {
     'fedora',
     'windows',
     'debian',
-    'almalinux',
-    'rocky',
-    'rhel',
-    'oraclelinux',
+    'coreos',
     'arch',
     'freebsd',
+    'rocky',
   ];
   return valueList.map((value) => {
+    const label =
+      value !== 'others'
+        ? value.slice(0, 1).toUpperCase() + value.slice(1)
+        : t('Others');
     return {
-      label: imageOS[value] || t('Others'),
+      label,
       value,
       component: <ImageType type={value} />,
     };
@@ -210,17 +210,13 @@ export const getImageColumns = (self) => [
     dataIndex: 'os_version',
   },
   {
-    title: t('Min. System Disk'),
+    title: t('Min System Disk'),
     dataIndex: 'min_disk',
-    isHideable: true,
-    isDefaultHidden: true,
     render: (text) => formatSize(text * 1024, 2),
   },
   {
-    title: t('Min. Memory'),
+    title: t('Min Memory'),
     dataIndex: 'min_ram',
-    isHideable: true,
-    isDefaultHidden: true,
     render: (text) => formatSize(text, 2),
   },
   {
@@ -231,8 +227,6 @@ export const getImageColumns = (self) => [
   {
     title: t('Format'),
     dataIndex: 'disk_format',
-    isHideable: true,
-    isDefaultHidden: true,
     valueMap: imageFormats,
   },
   {

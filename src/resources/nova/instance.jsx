@@ -57,7 +57,7 @@ export const stableStatus = {
   paused: t('Paused'),
   error: t('Error'),
   resize: t('Resizing or Migrating'),
-  verify_resize: t('Verify Resize/Migrate'),
+  verify_resize: t('Resizing or Migrating'),
   revert_resize: t('Revert Resize/Migrate'),
   // reboot: t('Reboot'),
   // hard_reboot: t('Hard Reboot'),
@@ -326,7 +326,7 @@ export const instanceColumnsBackend = [
     ),
   },
   {
-    title: t('Instance IP'),
+    title: t('Fixed IP'),
     dataIndex: 'fixed_addresses',
     width: 120,
     sorter: false,
@@ -591,17 +591,6 @@ export const actionColumn = (self) => {
     hidden: !self.isAdminPage,
     render: (value) =>
       self.getLinkRender('userDetail', value, { id: value }, null),
-  });
-
-  result.push({
-    title: t('User ID'),
-    dataIndex: 'user_id',
-    isHideable: true,
-    hidden: self.isAdminPage,
-    render: (value) => {
-      const isSelf = value === self?.currentUser?.user?.id;
-      return isSelf ? `${value} (${t('Current User')})` : value;
-    },
   });
 
   return result;

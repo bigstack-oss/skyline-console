@@ -16,7 +16,6 @@ import { inject, observer } from 'mobx-react';
 import { ModalAction } from 'containers/Action';
 import { allCanReadPolicy } from 'resources/skyline/policy';
 import globalUserStore from 'stores/keystone/user';
-import { SimpleTag } from 'resources/nova/instance';
 
 export class ProjectSelect extends ModalAction {
   static id = 'project-id';
@@ -116,7 +115,7 @@ export class ProjectSelect extends ModalAction {
     return [
       {
         name: 'project',
-        label: t('Project'),
+        label: t('Owned Project'),
         type: 'select-table',
         data: this.projects,
         isLoading: globalUserStore.userProjects.isLoading,
@@ -135,20 +134,6 @@ export class ProjectSelect extends ModalAction {
           {
             title: t('ID'),
             dataIndex: 'id',
-          },
-          {
-            title: t('Description'),
-            dataIndex: 'description',
-          },
-          {
-            title: t('Tags'),
-            dataIndex: 'tags',
-            render: (tags) => {
-              if (!tags || !Array.isArray(tags) || tags.length === 0) {
-                return '-';
-              }
-              return tags.map((tag, index) => SimpleTag({ tag, index }));
-            },
           },
           {
             title: t('Enabled'),

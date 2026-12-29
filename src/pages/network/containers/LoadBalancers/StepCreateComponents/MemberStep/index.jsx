@@ -23,7 +23,7 @@ export class MemberStep extends Base {
     this.state = {
       ports: [],
     };
-    this.store.fetchList({ withInstanceName: true }).then((ports) => {
+    this.store.fetchList().then((ports) => {
       this.setState({
         ports: ports.filter(
           (port) =>
@@ -35,11 +35,11 @@ export class MemberStep extends Base {
   }
 
   get title() {
-    return 'Member Details';
+    return 'Member Detail';
   }
 
   get name() {
-    return 'Member Details';
+    return 'Member Detail';
   }
 
   get isStep() {

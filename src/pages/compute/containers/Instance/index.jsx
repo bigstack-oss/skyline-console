@@ -14,10 +14,8 @@
 
 import React from 'react';
 import { observer, inject } from 'mobx-react';
-import { reaction } from 'mobx';
 import ImageType from 'components/ImageType';
 import Base from 'containers/List';
-import Notify from 'components/Notify';
 import {
   instanceStatus,
   transitionStatus,
@@ -67,7 +65,6 @@ export class Instance extends Base {
       this.usage = usage;
       this.forceUpdate();
     });
-    this.watchVerifyResize();
   }
 
   // One column, three stacked gauges: the table is already wide, and the three
@@ -98,8 +95,6 @@ export class Instance extends Base {
       </div>
     );
   }
-
-  notifiedInstances = new Set();
 
   init() {
     if (!this.inDetailPage) {
@@ -195,43 +190,6 @@ export class Instance extends Base {
     };
   }
 
-  watchVerifyResize() {
-    this.dispose = reaction(
-      () => {
-        const { data } = this.store.list;
-        return data && data.length > 0
-          ? data.filter((instance) => instance.status === 'verify_resize')
-          : [];
-      },
-      (verifyResizeInstances) => {
-        if (verifyResizeInstances.length === 0) return;
-        verifyResizeInstances.forEach((instance) => {
-          if (!this.notifiedInstances.has(instance.id)) {
-            Notify.warn(
-              t(
-                `Waiting for user to Confirm/Revert the Resize for\n ${instance.id}`
-              )
-            );
-            this.notifiedInstances.add(instance.id);
-          }
-        });
-      },
-      {
-        fireImmediately: false,
-        delay: 100,
-      }
-    );
-  }
-
-  componentWillUnmount() {
-    super.componentWillUnmount();
-
-    if (this.dispose) {
-      this.dispose();
-    }
-    this.notifiedInstances.clear();
-  }
-
   getColumns() {
     const columns = [
       {
@@ -297,7 +255,7 @@ export class Instance extends Base {
         width: 80,
       },
       {
-        title: t('Instance IP'),
+        title: t('Fixed IP'),
         dataIndex: 'fixed_addresses',
         sorter: false,
         isHideable: true,
@@ -332,7 +290,6 @@ export class Instance extends Base {
         dataIndex: 'flavor',
         sorter: false,
         isHideable: true,
-        isDefaultHidden: this.isAdminPage,
         render: (value, record) =>
           isIronicInstance(record)
             ? `${value}(${t('Ironic Instance')})`
@@ -369,7 +326,6 @@ export class Instance extends Base {
           ),
         isHideable: true,
         sorter: false,
-        isDefaultHidden: true,
       },
       {
         title: t('Locked'),
@@ -417,26 +373,11 @@ export class Instance extends Base {
   }
 
   get searchFilters() {
-    const ipFilter = this.isFilterByBackend
-      ? {
-          label: t('Instance IP'),
-          name: 'ip',
-        }
-      : {
-          label: t('Instance IP'),
-          name: 'fixed_addresses',
-          filterFunc: (val, filterVal) => {
-            return (val || []).some((v) =>
-              v.includes((filterVal || '').trim())
-            );
-          },
-        };
     return [
       {
         label: t('Name'),
         name: 'name',
       },
-      ipFilter,
       ...(this.isAdminPage
         ? [
             {
